@@ -127,17 +127,30 @@ let cameraY=0;
 let running=false;
 let gender='male';
 let name='';
-let animating=false;
+let scrolling=false;
 
 const laneH=86;
+const bottomSpace=105;
 const TOP_TRIGGER_LANES=2;
 const obstacles=['rock','palm','pot','wood','goat','star'];
+
+function bottomY(){
+  return Math.max(0, innerHeight-bottomSpace-laneH);
+}
+
+// IMPORTANT:
+// Lane 0 is the LOWEST lane.
+// Lane 1 is ABOVE lane 0.
+// Increasing playerLane therefore always moves the player UP.
+function worldY(id){
+  return bottomY()-(id*laneH);
+}
 
 function makeLane(id){
   const el=document.createElement('div');
   el.className='lane';
   el.dataset.id=id;
-  el.style.top=(id*laneH-cameraY)+'px';
+  el.style.top=(worldY(id)-cameraY)+'px';
 
   const count=1+Math.floor(Math.random()*3);
   for(let i=0;i<count;i++){
@@ -147,9 +160,10 @@ function makeLane(id){
     if(type==='goat') o.textContent='🐐';
     if(type==='star') o.textContent='⭐';
     o.style.left=(8+Math.random()*84)+'%';
-    o.style.top=(12+Math.random()*45)+'px';
+    o.style.top=(10+Math.random()*48)+'px';
     el.appendChild(o);
   }
+
   world.appendChild(el);
   lanes.push({el,id});
 }
@@ -162,25 +176,26 @@ function build(){
   score=0;
   distance=1;
   cameraY=0;
-  animating=false;
+  scrolling=false;
 
-  // The bottom lane is lane 0. Build many lanes upward.
-  for(let i=0;i<20;i++) makeLane(i);
+  // Build lanes from the player's starting lane upward.
+  for(let i=0;i<22;i++) makeLane(i);
+
   render();
 }
 
 function updateLanes(){
   lanes.forEach(l=>{
-    l.el.style.top=(l.id*laneH-cameraY)+'px';
+    l.el.style.top=(worldY(l.id)-cameraY)+'px';
   });
 }
 
 function render(){
   updateLanes();
 
-  // The player follows his actual lane position.
-  // No fixed-bottom lock: he visibly moves upward first.
-  const y=playerLane*laneH-cameraY+5;
+  // The player is positioned on his current lane.
+  // Increasing playerLane moves him UP the screen.
+  const y=worldY(playerLane)-cameraY+5;
   player.style.top=Math.max(0,y)+'px';
   player.style.left=(playerX*100)+'%';
 
@@ -188,9 +203,9 @@ function render(){
   distanceEl.textContent=distance;
 }
 
-function addTopLanes(){
+function addNewTopLanes(){
   let maxId=lanes.length ? Math.max(...lanes.map(l=>l.id)) : playerLane;
-  while(maxId*laneH-cameraY < innerHeight+laneH*4){
+  while(worldY(maxId)-cameraY > -laneH*4){
     maxId++;
     makeLane(maxId);
   }
@@ -198,7 +213,7 @@ function addTopLanes(){
 
 function removeBottomLanes(){
   lanes=lanes.filter(l=>{
-    if(l.id*laneH-cameraY > innerHeight+laneH*3){
+    if(worldY(l.id)-cameraY > innerHeight+laneH*3){
       l.el.remove();
       return false;
     }
@@ -206,72 +221,74 @@ function removeBottomLanes(){
   });
 }
 
-function scrollOneLane(){
-  // Move the world upward by exactly one lane.
-  // The player remains on the same visible lane while new terrain enters above.
-  cameraY += laneH;
-  addTopLanes();
-  removeBottomLanes();
-  render();
+function startScroll(){
+  if(scrolling)return;
+
+  scrolling=true;
+
+  // Current player position on screen.
+  const currentY=worldY(playerLane)-cameraY;
+
+  // Keep him near the lower part of the screen while the WORLD
+  // moves down relative to him, revealing new lanes above.
+  const desiredY=innerHeight*0.70;
+
+  // Because worldY decreases for higher lanes, cameraY must DECREASE
+  // to make the world move DOWN while the player remains visible.
+  const targetCamera=worldY(playerLane)-desiredY;
+
+  const from=cameraY;
+  const to=targetCamera;
+  const duration=280;
+  const t0=performance.now();
+
+  function frame(now){
+    const t=Math.min(1,(now-t0)/duration);
+    const ease=t*t*(3-2*t);
+    cameraY=from+(to-from)*ease;
+
+    updateLanes();
+
+    // Lock player to the lower position during the camera movement.
+    player.style.top=desiredY+'px';
+
+    if(t<1){
+      requestAnimationFrame(frame);
+    }else{
+      cameraY=to;
+      scrolling=false;
+      addNewTopLanes();
+      removeBottomLanes();
+      render();
+    }
+  }
+
+  requestAnimationFrame(frame);
 }
 
 function moveUp(){
-  if(animating || !running) return;
+  if(!running || scrolling)return;
 
+  // The character ALWAYS goes upward.
   playerLane++;
   distance++;
   score+=10;
 
-  /*
-    The screen contains several lanes. The player first moves upward normally.
-    When he reaches the lane that is two lanes below the top,
-    the world scrolls upward one lane. This repeats continuously.
-  */
-  const playerScreenY=playerLane*laneH-cameraY;
+  const playerScreenY=worldY(playerLane)-cameraY;
 
-  // Keep the player moving visibly upward until he reaches the trigger.
-  const triggerY=TOP_TRIGGER_LANES*laneH;
+  // When he reaches the lane that is two lanes from the top,
+  // move the screen so new lanes appear above him.
+  const triggerY=laneH*TOP_TRIGGER_LANES;
 
-  if(playerScreenY <= triggerY){
-    animating=true;
-
-    // Animate the camera by one lane while the player stays on
-    // the same visible lane. This makes the WORLD move, not the player.
-    const from=cameraY;
-    const to=cameraY+laneH;
-    const duration=260;
-    const t0=performance.now();
-
-    function frame(now){
-      const t=Math.min(1,(now-t0)/duration);
-      const ease=t*t*(3-2*t);
-      cameraY=from+(to-from)*ease;
-      updateLanes();
-
-      // Keep player's current screen position during the scroll.
-      const y=playerLane*laneH-cameraY+5;
-      player.style.top=Math.max(0,y)+'px';
-
-      if(t<1){
-        requestAnimationFrame(frame);
-      }else{
-        cameraY=to;
-        // Because camera moved one lane, the player is again
-        // one lane higher in the world but visually in the same area.
-        addTopLanes();
-        removeBottomLanes();
-        render();
-        animating=false;
-      }
-    }
-    requestAnimationFrame(frame);
+  if(playerScreenY<=triggerY){
+    startScroll();
   }else{
     render();
   }
 }
 
 function move(dir){
-  if(!running || animating) return;
+  if(!running || scrolling)return;
 
   if(dir==='left'){
     playerX=Math.max(.08,playerX-.10);
@@ -317,8 +334,8 @@ document.getElementById('startBtn').onclick=()=>{
 
 window.addEventListener('resize',()=>{
   if(running){
-    updateLanes();
     render();
+    addNewTopLanes();
   }
 });
 </script>
