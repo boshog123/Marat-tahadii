@@ -146,31 +146,35 @@ function render(){
   lanes.forEach((l,i)=>l.el.style.transform=`translateY(${-scrollY}px)`);
   const current=lanes.find(l=>l.id===playerLane);
   let baseY=(playerLane*laneH)-scrollY+22;
-  player.style.top=Math.max(0,baseY-10)+'px';
+  player.style.top=Math.max(0,baseY-18)+'px';
   player.style.left=(playerX*100)+'%';
   scoreEl.textContent=score; distanceEl.textContent=distance;
 }
 function scrollIfNeeded(){
-  // When the player reaches the lane that is two lanes below the top,
-  // move the world upward and create new lanes at the top.
-  const screenLane=Math.round(((playerLane*laneH)-scrollY)/laneH);
-  if(screenLane<=triggerFromTop){
-    const shift=laneH*2;
-    scrollY+=shift;
-    // Remove lanes that are now below the screen.
-    lanes=lanes.filter(l=>{
-      const y=l.id*laneH-scrollY;
-      if(y>innerHeight+laneH){l.el.remove();return false}
-      return true;
-    });
-    // Keep a buffer above the screen.
-    let maxId=lanes.length?Math.max(...lanes.map(l=>l.id)):playerLane;
-    while(maxId*laneH-scrollY < innerHeight+laneH*3){
-      maxId++;
-      makeLane(maxId,maxId*laneH);
-    }
-    render();
+  // Keep the player in the lower part of the screen.
+  // Once he reaches the upper trigger area, the world scrolls upward
+  // while the player stays visually below.
+  const triggerY = Math.max(180, innerHeight * 0.42);
+  const playerWorldY = playerLane * laneH;
+  const desiredWorldY = scrollY + triggerY;
+
+  if(playerWorldY < desiredWorldY){
+    scrollY = playerWorldY - triggerY;
   }
+
+  // Keep a generous buffer of new lanes above the screen.
+  lanes=lanes.filter(l=>{
+    const y=l.id*laneH-scrollY;
+    if(y>innerHeight+laneH*2){l.el.remove();return false}
+    return true;
+  });
+
+  let maxId=lanes.length?Math.max(...lanes.map(l=>l.id)):playerLane;
+  while(maxId*laneH-scrollY < innerHeight+laneH*5){
+    maxId++;
+    makeLane(maxId,maxId*laneH);
+  }
+  render();
 }
 function move(dir){
  if(!running)return;
