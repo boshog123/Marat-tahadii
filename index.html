@@ -192,8 +192,8 @@ function makeLane(i, isRest=false){
   lanes.push({id:i,e,rest:false,objects,direction});
 }
 function render(){
-  lanes.forEach(a=>{a.e.style.top=(laneY(a.id)-camera)+'px'});
-  player.style.top=(laneY(laneIndex)-camera-10)+'px';
+  lanes.forEach(a=>{a.e.style.top=(laneY(a.id)+camera)+'px'});
+  player.style.top=(laneY(laneIndex)+camera-10)+'px';
   player.style.left=(x*100)+'%';
   dEl.textContent=Math.min(50,movingPassed+1);
   stageName.textContent=STAGES[stageIndex].name;
@@ -245,7 +245,8 @@ function ensureLanes(){
   while(lanes.filter(a=>a.id>laneIndex).length<visibleNeed) addNextLane();
 }
 function animateCamera(){
-  const from=camera, to=Math.max(0, camera+78);
+  // Keep the player visually near the lower part of the screen while the world scrolls upward.
+  const from=camera, to=camera+78;
   const t0=performance.now();
   function f(now){
     const t=Math.min(1,(now-t0)/190), e=t*t*(3-2*t);
@@ -255,11 +256,11 @@ function animateCamera(){
   requestAnimationFrame(f);
 }
 function hitTest(){
-  const py=laneY(laneIndex)-camera;
+  const py=laneY(laneIndex)+camera;
   const px=x*innerWidth;
   for(const l of lanes){
     if(l.rest) continue;
-    const ly=laneY(l.id)-camera;
+    const ly=laneY(l.id)+camera;
     if(Math.abs(ly-py)>42) continue;
     for(const o of l.objects){
       const ox=(parseFloat(o.dataset.x)/100)*innerWidth;
