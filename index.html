@@ -3,246 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#16251b">
-<title>تحدي كميت</title>
+<meta name="theme-color" content="#102017">
+<title>تحدي كميت 🏔️</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#16251b;font-family:Tahoma,Arial,sans-serif}
-button,input{font:inherit}button{cursor:pointer}
-.screen{position:absolute;inset:0;display:none}.screen.active{display:flex}
-.panel{width:min(92vw,620px);margin:auto;padding:26px;border:3px solid #d8b865;border-radius:25px;background:linear-gradient(145deg,#2b2117f7,#162219f7);box-shadow:0 22px 60px #0009}
-.title{margin:0 0 10px;text-align:center;color:#f1d37a;font-size:clamp(34px,8vw,62px);font-weight:900;text-shadow:0 4px #543719}
-.sub{text-align:center;color:#ead9ae;font-size:18px;margin-bottom:18px}
-.btn{width:100%;border:0;border-radius:16px;padding:16px;margin-top:11px;background:linear-gradient(#dfc36d,#9d7535);color:#20170c;font-size:20px;font-weight:900;box-shadow:0 5px 0 #5a3e1d}
-.btn.green{background:linear-gradient(#3e7550,#23452f);color:#f6e8bd;box-shadow:0 5px 0 #14291d}
-input{width:100%;border:2px solid #c9a75c;border-radius:15px;padding:16px;text-align:center;font-size:20px;outline:0}
-#home{background:linear-gradient(#6e9b73,#d3a45d 62%,#49331f)}
-.home-art{position:absolute;inset:0;overflow:hidden}
-.home-art:before{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(160deg,transparent 30%,#35523b 31% 48%,transparent 49%),linear-gradient(25deg,transparent 34%,#294530 35% 52%,transparent 53%)}
-.home-card{position:relative;z-index:2;margin:auto;text-align:center;width:min(92vw,650px);padding:25px;border:3px solid #d8b865;border-radius:28px;background:#211a13dd}
-.home-title{font-size:clamp(45px,11vw,82px);font-weight:900;color:#f0cf73;text-shadow:0 5px #543719}
-.logo-mount{font-size:130px;filter:drop-shadow(0 14px 8px #0007)}
-#map{background:linear-gradient(#5f8d63,#d3a25c 60%,#4d3521);overflow:auto;padding:16px}
-.maphead{position:sticky;top:0;z-index:5;max-width:760px;margin:auto;padding:14px 18px;border:2px solid #d7b664;border-radius:17px;background:#211a13ed;display:flex;justify-content:space-between;color:#f2dda9}
-.maplist{max-width:720px;margin:18px auto 60px;position:relative}
-.maplist:before{content:"";position:absolute;right:50%;top:28px;bottom:28px;width:7px;background:#d7b664;border-radius:8px;transform:translateX(50%);box-shadow:0 0 0 3px #4a351f66}
-.stage{position:relative;width:min(92%,570px);margin:17px auto;padding:15px 18px;border:2px solid #b58d48;border-radius:18px;background:#241b13ee;display:flex;align-items:center;gap:14px;box-shadow:0 10px 20px #0005}
-.stage.current{border-color:#f0ce71;box-shadow:0 0 0 3px #f0ce7155,0 12px 25px #0006}
-.stage.done{border-color:#62a16d}
-.num{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#d8b965;color:#21170c;font-weight:900;flex:none}
-.stage.done .num{background:#4b8b5b;color:#fff}.stxt{flex:1}.stxt b{display:block;color:#f3dda9;font-size:18px}.stxt small{color:#bfae88}
-#game{background:#8bc6e4;overflow:hidden;touch-action:none}
-#canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;z-index:5;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
-.hudbox{padding:9px 13px;background:#211a13e8;border:2px solid #d7b65f;border-radius:14px;color:#f5dfab;font-weight:900;box-shadow:0 5px 14px #0005}
-#pause{pointer-events:auto;width:45px;height:45px;border-radius:50%;border:2px solid #d7b65f;background:#211a13e8;color:#fff}
-.tip{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;padding:9px 13px;border-radius:14px;background:#211a13dd;border:1px solid #d7b65f;color:#f3dfad;font-size:12px;white-space:nowrap;pointer-events:none}
-.resultbg{position:absolute;inset:0;background:linear-gradient(#5c8a61,#d2a15b 60%,#4b3420)}
-.resultcard{position:relative;z-index:2;margin:auto;width:min(92vw,620px);padding:25px;border:3px solid #d7b663;border-radius:25px;background:#211a13ee;text-align:center}
-.scorebig{font-size:55px;color:#f1d171;font-weight:900;margin:8px}.rows{border:1px solid #80602e;border-radius:14px;overflow:hidden;text-align:right}.row{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #ffffff13;color:#ead8a8}.row:last-child{border:0}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Trebuchet MS",Tahoma,Arial,sans-serif;background:#102017;color:#fff}
+button,input{font:inherit}button{border:0} .screen{display:none;position:absolute;inset:0}.screen.on{display:flex}
+.shell{width:min(94vw,760px);margin:auto;position:relative;z-index:2}
+.card{background:linear-gradient(145deg,#201811f5,#122019f4);border:2px solid #d9b965;border-radius:26px;box-shadow:0 20px 70px #0009,inset 0 0 0 1px #6d5228;padding:24px}
+.title{font-size:clamp(40px,9vw,72px);font-weight:900;color:#f2d177;text-align:center;text-shadow:0 4px #543719;margin:0}
+.subtitle{text-align:center;color:#ead8ac;font-size:18px;margin:8px 0 20px}
+.btn{width:100%;padding:15px;margin-top:10px;border-radius:15px;background:linear-gradient(#e4c976,#9c7332);color:#20170d;font-weight:900;font-size:19px;box-shadow:0 5px 0 #5c401c}
+.btn.dark{background:#294c37;color:#f4e4b7;box-shadow:0 5px 0 #13281c}
+input{width:100%;padding:15px;border-radius:14px;border:2px solid #caa85a;background:#fff;color:#222;text-align:center;font-size:20px;outline:none}
+.heritage-bg{position:absolute;inset:0;background:linear-gradient(#5c8d66 0%,#d7aa62 62%,#4c3320 100%);overflow:hidden}
+.heritage-bg:before{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(160deg,transparent 20%,#35533b 21% 46%,transparent 47%),linear-gradient(25deg,transparent 25%,#294531 26% 50%,transparent 51%);opacity:.95}
+.heritage-bg:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 17%,#ffe19a 0 46px,transparent 47px),linear-gradient(90deg,transparent 0 8%,#6f4a2d 8% 13%,transparent 13% 86%,#6f4a2d 86% 91%,transparent 91%);opacity:.65}
+.logo{font-size:130px;text-align:center;filter:drop-shadow(0 12px 8px #0007);margin:4px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.menu-grid .btn{margin-top:0}
+#difficulty .card{max-width:620px}.diff{display:flex;gap:8px;margin:12px 0}.diff button{flex:1;padding:12px;border-radius:12px;background:#31251a;border:1px solid #765a2d;color:#e8d4a2}.diff button.sel{background:#d0ad5c;color:#21170c;font-weight:bold}
+#map{background:linear-gradient(#5d8e66,#d5a45d 60%,#4b3320);overflow:auto;padding:14px}.maphead{position:sticky;top:0;z-index:5;max-width:780px;margin:auto;padding:13px 16px;border:2px solid #d8b866;border-radius:15px;background:#211a13ed;display:flex;justify-content:space-between;color:#f1dda8}.maplist{max-width:760px;margin:15px auto 60px;position:relative}.maplist:before{content:"";position:absolute;right:50%;top:25px;bottom:25px;width:6px;background:#d7b663;transform:translateX(50%);border-radius:6px}.stage{position:relative;width:min(94%,600px);margin:14px auto;padding:14px 17px;border:2px solid #a77f3e;border-radius:17px;background:#241b13ee;display:flex;align-items:center;gap:12px;box-shadow:0 8px 18px #0005}.stage.current{border-color:#f2cf70;box-shadow:0 0 0 3px #f2cf7044,0 10px 22px #0006}.stage.done{border-color:#579563}.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#d7b662;color:#24180d;font-weight:900;flex:none}.stage.done .num{background:#4c8d5c;color:#fff}.stage b{display:block;color:#f2dda8;font-size:18px}.stage small{color:#bda982}
+#game{background:#84bfdc;touch-action:none}.gameui{position:absolute;z-index:8;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:7px;pointer-events:none}.hud{padding:8px 11px;border-radius:13px;background:#201811e8;border:2px solid #d7b65f;color:#f4dfac;font-weight:900}.hud.pause{pointer-events:auto;width:44px;height:44px;padding:0}
+#gameCanvas{position:absolute;inset:0;width:100%;height:100%}.help{position:absolute;z-index:8;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#201811dd;border:1px solid #d7b65f;border-radius:13px;padding:8px 12px;font-size:12px;white-space:nowrap;pointer-events:none}
+.modal{position:absolute;inset:0;z-index:20;display:none;background:#0008;align-items:center;justify-content:center;padding:20px}.modal.on{display:flex}.modal .card{width:min(92vw,520px);text-align:center}
+.rows{border:1px solid #7c5e2f;border-radius:14px;overflow:hidden}.row{display:flex;justify-content:space-between;padding:11px 13px;border-bottom:1px solid #ffffff12;color:#ead8a9}.row:last-child{border:0}.scorebig{text-align:center;color:#f0cf72;font-size:55px;font-weight:900;margin:5px}
+.profile-line{display:flex;justify-content:space-between;padding:12px;background:#ffffff08;border-radius:12px;margin:8px 0;color:#ead8a9}
+@media(max-width:560px){.menu-grid{grid-template-columns:1fr}.card{padding:18px}.logo{font-size:100px}}
 </style>
 </head>
 <body>
 
-<section id="home" class="screen active">
-  <div class="home-art"></div>
-  <div class="home-card">
-    <div class="home-title">تحدي كميت</div>
-    <div class="sub">مرات .. تاريخ وأصالة</div>
-    <div class="logo-mount">🏔️</div>
-    <button class="btn" onclick="openName()">ابدأ اللعبة</button>
-    <button class="btn green" onclick="openScores()">🏆 أعلى النتائج</button>
+<section id="home" class="screen on">
+ <div class="heritage-bg"></div><div class="shell">
+  <div class="card">
+   <h1 class="title">تحدي كميت</h1><div class="subtitle">مرات .. تاريخ وأصالة</div>
+   <div class="logo">🏔️</div>
+   <button class="btn" onclick="openName()">ابدأ التحدي</button>
+   <div class="menu-grid">
+    <button class="btn dark" onclick="openScores()">🏆 لوحة الشرف</button>
+    <button class="btn dark" onclick="openProfile()">👤 ملفي</button>
+    <button class="btn dark" onclick="openChallenge()">🔗 تحدي بالرابط</button>
+    <button class="btn dark" onclick="openDirect()">⚔️ تحدي مباشر</button>
+   </div>
   </div>
+ </div>
 </section>
 
-<section id="name" class="screen" style="background:linear-gradient(#5d8a61,#d3a35d)">
-  <div class="panel">
-    <h1 class="title">اكتب اسمك</h1>
-    <div class="sub">سيتم حفظ نتيجتك وترتيبك على هذا الجهاز</div>
-    <input id="nameInput" maxlength="24" placeholder="اسم اللاعب" autocomplete="off">
-    <button class="btn" onclick="startPlayer()">ابدأ التحدي</button>
-    <button class="btn green" onclick="show('home')">رجوع</button>
-  </div>
+<section id="difficulty" class="screen">
+ <div class="heritage-bg"></div><div class="shell"><div class="card">
+  <h2 class="title">اختر الصعوبة</h2><div class="subtitle">كلما ارتفعت الصعوبة زادت سرعة اللعبة</div>
+  <div class="diff" id="diffs"></div>
+  <button class="btn" onclick="openName()">التالي</button><button class="btn dark" onclick="show('home')">رجوع</button>
+ </div></div>
+</section>
+
+<section id="name" class="screen">
+ <div class="heritage-bg"></div><div class="shell"><div class="card">
+  <h2 class="title">اكتب لقبك</h2><div class="subtitle">سيظهر اسمك في لوحة الشرف</div>
+  <input id="nameInput" maxlength="24" placeholder="اسم اللاعب">
+  <button class="btn" onclick="startPlayer()">ابدأ</button><button class="btn dark" onclick="show('home')">رجوع</button>
+ </div></div>
 </section>
 
 <section id="map" class="screen">
-  <div class="maphead"><b>خريطة تحدي كميت</b><span id="mapName"></span></div>
-  <div id="mapList" class="maplist"></div>
+ <div class="maphead"><b>خريطة تحدي كميت</b><span id="mapName"></span></div><div id="mapList" class="maplist"></div>
 </section>
 
 <section id="game" class="screen">
-  <canvas id="canvas"></canvas>
-  <div class="hud">
-    <div class="hudbox" id="stageHud">البداية</div>
-    <div class="hudbox">⭐ <span id="scoreHud">0</span></div>
-    <button id="pause" onclick="togglePause()">Ⅱ</button>
-  </div>
-  <div class="tip">اسحب يمين/يسار للتغيير بين المسارات • اسحب للأعلى للقفز</div>
+ <canvas id="gameCanvas"></canvas>
+ <div class="gameui"><div class="hud" id="stageHud">البداية</div><div class="hud">⭐ <span id="scoreHud">0</span></div><button class="hud pause" onclick="pauseGame()">Ⅱ</button></div>
+ <div class="help">اسحب يمين/يسار لتغيير المسار • اسحب للأعلى للقفز</div>
+ <div id="pauseModal" class="modal"><div class="card"><h2 class="title" style="font-size:38px">متوقف</h2><button class="btn" onclick="pauseGame()">▶ متابعة</button><button class="btn dark" onclick="renderMap()">خروج للخريطة</button></div></div>
 </section>
 
-<section id="result" class="screen">
-  <div class="resultbg"></div>
-  <div class="resultcard">
-    <h1 class="title">🏆 النتيجة النهائية</h1>
-    <div id="resultName" class="sub"></div>
-    <div id="resultScore" class="scorebig">0</div>
-    <div id="resultRank" class="sub"></div>
-    <div id="resultRows" class="rows"></div>
-    <button class="btn" onclick="openScores()">لوحة المتصدرين</button>
-    <button class="btn green" onclick="renderMap()">إعادة اللعب</button>
-  </div>
-</section>
+<section id="result" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
+ <h2 class="title">🏆 النتيجة</h2><div id="resultName" class="subtitle"></div><div id="resultScore" class="scorebig"></div><div id="resultRank" class="subtitle"></div><div id="resultRows" class="rows"></div>
+ <button class="btn" onclick="openScores()">لوحة الشرف</button><button class="btn dark" onclick="renderMap()">كمّل اللعب</button>
+</div></div></section>
 
-<section id="scores" class="screen">
-  <div class="resultbg"></div>
-  <div class="resultcard">
-    <h1 class="title">🏆 أعلى النتائج</h1>
-    <div id="scoresRows" class="rows"></div>
-    <button class="btn" onclick="show('home')">الرئيسية</button>
-  </div>
-</section>
+<section id="scores" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
+ <h2 class="title" style="font-size:45px">🏆 لوحة الشرف</h2><div class="diff"><button class="sel">اليوم</button><button>الأسبوع</button><button>الشهر</button><button>الأبطال</button></div>
+ <div id="scoresRows" class="rows"></div><button class="btn dark" onclick="show('home')">رجوع</button>
+</div></div></section>
+
+<section id="profile" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
+ <h2 class="title" style="font-size:45px">ملفي</h2><div id="profileName" class="profile-line"></div><div id="profileBest" class="profile-line"></div><div id="profileGames" class="profile-line"></div>
+ <button class="btn" onclick="openName()">تغيير اللقب</button><button class="btn dark" onclick="show('home')">رجوع</button>
+</div></div></section>
+
+<section id="challenge" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
+ <h2 class="title" style="font-size:43px">تحدي بالرابط</h2><div class="subtitle">أنشئ تحدياً باسمك وشارك الرابط</div><input id="challengeText" readonly><button class="btn" onclick="copyChallenge()">انسخ النص</button><button class="btn dark" onclick="show('home')">رجوع</button>
+</div></div></section>
+
+<section id="direct" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
+ <h2 class="title" style="font-size:43px">تحدي مباشر</h2><div class="subtitle">تحدي محلي تجريبي على نفس الجهاز</div><div class="profile-line"><span>أنت</span><b id="directName">—</b></div><div class="profile-line"><span>خصم كميت</span><b id="opponent">كميت العشوائي</b></div>
+ <button class="btn" onclick="startPlayer()">ابدأ التحدي</button><button class="btn dark" onclick="show('home')">رجوع</button>
+</div></div></section>
 
 <script>
-const stages=[
-"البداية","غدير كميت (الجفرة)","بئر الوليدي","البلدة التاريخية","سوق المجلس",
-"برحة الشريقي","ساحة العلم","متحف الحفصية الزراعي","الممر التاريخي التراثي",
-"ديوانية آل دعيج","قصر آل دايل","قمة كميت"
-];
-
-let player="", stage=0, score=0, lane=1, jumping=false, paused=false, running=false;
-let raf=0, last=0, spawnClock=0, stageDistance=0, stageGoal=2600;
-let objects=[], particles=[], clouds=[];
-const canvas=document.getElementById("canvas"), ctx=canvas.getContext("2d");
-const laneX=[0.27,0.5,0.73];
-
-function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active")}
-function openName(){show("name");setTimeout(()=>document.getElementById("nameInput").focus(),100)}
-function startPlayer(){
-  const n=document.getElementById("nameInput").value.trim();
-  if(!n)return;
-  player=n;localStorage.setItem("kameetName",player);stage=0;score=0;renderMap();
-}
-function renderMap(){
-  show("map");
-  document.getElementById("mapName").textContent="👤 "+player;
-  const list=document.getElementById("mapList"); list.innerHTML="";
-  stages.forEach((name,i)=>{
-    const d=document.createElement("div");
-    d.className="stage "+(i===stage?"current ":"")+(i<stage?"done":"");
-    d.innerHTML='<div class="num">'+(i===11?"🏆":i+1)+'</div><div class="stxt"><b>'+name+'</b><small>المرحلة '+(i+1)+(i===11?" • النهاية الكبرى":"")+'</small></div>';
-    if(i===stage)d.onclick=beginStage;
-    list.appendChild(d);
-  });
-}
-function beginStage(){
-  show("game"); resize(); stageDistance=0; objects=[]; particles=[]; clouds=[];
-  lane=1;jumping=false;paused=false;running=true;last=performance.now();
-  document.getElementById("stageHud").textContent=stages[stage];
-  document.getElementById("scoreHud").textContent=score;
-  for(let i=0;i<6;i++)clouds.push({x:Math.random()*canvas.width,y:50+Math.random()*180,s:0.5+Math.random()*0.8});
-  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
-}
-function resize(){canvas.width=Math.floor(innerWidth*devicePixelRatio);canvas.height=Math.floor(innerHeight*devicePixelRatio);canvas.style.width=innerWidth+"px";canvas.style.height=innerHeight+"px";ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
-addEventListener("resize",()=>{if(document.getElementById("game").classList.contains("active"))resize()});
-
-function spawn(){
-  const isStar=Math.random()<0.62;
-  objects.push({
-    type:isStar?"star":"rock",
-    lane:Math.floor(Math.random()*3),
-    y:-90,
-    speed:300+Math.random()*120,
-    spin:Math.random()*6
-  });
-  if(Math.random()<0.22)objects.push({type:"star",lane:Math.floor(Math.random()*3),y:-210,speed:310,spin:0});
-}
-function loop(t){
-  if(!running)return;
-  const dt=Math.min(0.035,(t-last)/1000);last=t;
-  if(!paused){update(dt);draw()}
-  raf=requestAnimationFrame(loop);
-}
-function update(dt){
-  stageDistance+=dt*360;
-  spawnClock-=dt;
-  if(spawnClock<=0){spawn();spawnClock=0.65+Math.random()*0.45}
-  objects.forEach(o=>o.y+=o.speed*dt);
-  clouds.forEach(c=>{c.x+=c.s*18*dt;if(c.x>innerWidth+120)c.x=-160});
-  objects=objects.filter(o=>{
-    const targetY=innerHeight*0.79;
-    if(o.y>targetY-25 && o.y<targetY+45 && o.lane===lane){
-      if(o.type==="star"){score+=10;burst(laneX[lane]*innerWidth,targetY,"#f6d36c");document.getElementById("scoreHud").textContent=score;o.y=9999}
-      else if(!jumping){score=Math.max(0,score-20);document.getElementById("scoreHud").textContent=score;burst(laneX[lane]*innerWidth,targetY,"#e36b55");o.y=9999}
-    }
-    return o.y<innerHeight+120;
-  });
-  particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;p.life-=dt});
-  particles=particles.filter(p=>p.life>0);
-  if(stageDistance>=stageGoal){completeStage()}
-}
-function completeStage(){
-  if(!running)return;
-  running=false;cancelAnimationFrame(raf);stage++;score+=100;
-  if(stage>=stages.length){finishGame();return}
-  setTimeout(renderMap,350);
-}
-function draw(){
-  const w=innerWidth,h=innerHeight;
-  ctx.clearRect(0,0,w,h);
-  // sky
-  const g=ctx.createLinearGradient(0,0,0,h*.55);g.addColorStop(0,"#79b8d9");g.addColorStop(1,"#dcb36b");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-  // sun
-  ctx.fillStyle="#ffe19a";ctx.beginPath();ctx.arc(w*.16,h*.17,48,0,Math.PI*2);ctx.fill();
-  // clouds
-  clouds.forEach(c=>{ctx.fillStyle="rgba(255,255,255,.22)";ctx.beginPath();ctx.arc(c.x,c.y,28,0,Math.PI*2);ctx.arc(c.x+32,c.y-8,35,0,Math.PI*2);ctx.arc(c.x+66,c.y,25,0,Math.PI*2);ctx.fill()});
-  // distant mountains / Mount Kameet
-  ctx.fillStyle="#3b6045";ctx.beginPath();ctx.moveTo(0,h*.47);ctx.lineTo(w*.22,h*.28);ctx.lineTo(w*.38,h*.45);ctx.lineTo(w*.56,h*.18);ctx.lineTo(w*.82,h*.43);ctx.lineTo(w,h*.31);ctx.lineTo(w,h*.55);ctx.lineTo(0,h*.55);ctx.fill();
-  ctx.fillStyle="#d2a45d";ctx.fillRect(0,h*.47,w,h*.53);
-  // road
-  ctx.fillStyle="#44372d";ctx.beginPath();ctx.moveTo(w*.36,h*.43);ctx.lineTo(w*.64,h*.43);ctx.lineTo(w*.95,h);ctx.lineTo(w*.05,h);ctx.closePath();ctx.fill();
-  // road edge
-  ctx.strokeStyle="#c79e61";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(w*.36,h*.43);ctx.lineTo(w*.05,h);ctx.moveTo(w*.64,h*.43);ctx.lineTo(w*.95,h);ctx.stroke();
-  // lane markings
-  ctx.strokeStyle="#f3e5bd";ctx.lineWidth=5;ctx.setLineDash([35,45]);
-  [0.5].forEach(x=>{ctx.beginPath();ctx.moveTo(w*x,h*.43);ctx.lineTo(w*x,h);ctx.stroke()});ctx.setLineDash([]);
-  // heritage buildings on sides
-  drawBuilding(0.06,h*.44,75,80);drawBuilding(0.84,h*.45,75,85);drawPalm(0.13,h*.43,65);drawPalm(0.9,h*.44,60);
-  // objects
-  objects.forEach(o=>{const x=laneX[o.lane]*w;drawObject(o,x,o.y)});
-  // player mountain character
-  drawPlayer(laneX[lane]*w,h*.79,jumping);
-  // particles
-  particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
-  // progress
-  ctx.fillStyle="#211a13aa";ctx.fillRect(w*.18,h*.06,w*.64,8);ctx.fillStyle="#d9b85f";ctx.fillRect(w*.18,h*.06,w*.64*Math.min(1,stageDistance/stageGoal),8);
-}
-function drawBuilding(x,y,w,h){ctx.fillStyle="#8d5d37";ctx.fillRect(x*innerWidth,y,w,h);ctx.fillStyle="#4c3020";ctx.beginPath();ctx.moveTo(x*innerWidth-7,y);ctx.lineTo(x*innerWidth+w/2,y-35);ctx.lineTo(x*innerWidth+w+7,y);ctx.closePath();ctx.fill();ctx.fillStyle="#e8c27a";for(let i=0;i<2;i++)for(let j=0;j<2;j++)ctx.fillRect(x*innerWidth+15+j*27,y+22+i*27,13,17)}
-function drawPalm(x,y,s){const X=x*innerWidth;ctx.strokeStyle="#5b4325";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(X,y+45);ctx.quadraticCurveTo(X-4,y+15,X,y);ctx.stroke();ctx.fillStyle="#2e5b39";for(let a=0;a<Math.PI*2;a+=Math.PI/4){ctx.beginPath();ctx.ellipse(X+Math.cos(a)*22,y+Math.sin(a)*10,28,8,a,0,Math.PI*2);ctx.fill()}}
-function drawObject(o,x,y){if(o.type==="star"){ctx.save();ctx.translate(x,y);ctx.rotate(o.spin);ctx.fillStyle="#ffd86a";ctx.strokeStyle="#7d5b20";ctx.lineWidth=3;starPath(0,0,23,10,5);ctx.fill();ctx.stroke();ctx.restore()}else{ctx.fillStyle="#7d4b2f";ctx.strokeStyle="#3d281b";ctx.lineWidth=4;ctx.beginPath();ctx.roundRect(x-23,y-28,46,56,8);ctx.fill();ctx.stroke();ctx.strokeStyle="#e8d6a3";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-15,y-18);ctx.lineTo(x+15,y+18);ctx.moveTo(x+15,y-18);ctx.lineTo(x-15,y+18);ctx.stroke()}}
-function starPath(cx,cy,r,R,n){let a=-Math.PI/2;ctx.beginPath();for(let i=0;i<n*2;i++){let rr=i%2?r:R;let x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;i?ctx.lineTo(x,y):ctx.moveTo(x,y);a+=Math.PI/n}ctx.closePath()}
-function drawPlayer(x,y,j){ctx.save();ctx.translate(x,y+(j?-55:0));ctx.shadowColor="#0008";ctx.shadowBlur=12;ctx.fillStyle="#477651";ctx.strokeStyle="#e5c56c";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-48,38);ctx.lineTo(-18,-18);ctx.lineTo(0,0);ctx.lineTo(28,-72);ctx.lineTo(55,38);ctx.closePath();ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(22,-5,7,0,Math.PI*2);ctx.fill();ctx.fillStyle="#222";ctx.beginPath();ctx.arc(24,-5,3,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#211a13";ctx.lineWidth=4;ctx.beginPath();ctx.arc(25,8,12,0.2,2.3);ctx.stroke();ctx.restore()}
-function burst(x,y,color){for(let i=0;i<12;i++)particles.push({x,y,vx:(Math.random()-.5)*180,vy:-Math.random()*170,life:.55,color})}
-function togglePause(){paused=!paused;document.getElementById("pause").textContent=paused?"▶":"Ⅱ"}
-function finishGame(){
-  const arr=getScores();arr.push({name:player,score});arr.sort((a,b)=>b.score-a.score);const trimmed=arr.slice(0,100);localStorage.setItem("kameetScores",JSON.stringify(trimmed));
-  const rank=trimmed.findIndex(x=>x.name===player&&x.score===score)+1;
-  document.getElementById("resultName").textContent="أحسنت يا "+player;
-  document.getElementById("resultScore").textContent=score+" نقطة";
-  document.getElementById("resultRank").textContent="ترتيبك الحالي: "+rank;
-  document.getElementById("resultRows").innerHTML=trimmed.slice(0,5).map((x,n)=>'<div class="row"><span>'+(n+1)+'. '+x.name+'</span><b>'+x.score+'</b></div>').join("");
-  show("result");
-}
-function getScores(){try{return JSON.parse(localStorage.getItem("kameetScores")||"[]")}catch(e){return[]}}
-function openScores(){
-  const arr=getScores();document.getElementById("scoresRows").innerHTML=arr.length?arr.slice(0,20).map((x,n)=>'<div class="row"><span>'+(n+1)+'. '+x.name+'</span><b>'+x.score+'</b></div>').join(""):'<div class="row">لا توجد نتائج حتى الآن</div>';show("scores")
-}
-let sx=0,sy=0;
-document.getElementById("game").addEventListener("touchstart",e=>{const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});
-document.getElementById("game").addEventListener("touchend",e=>{
- const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
- if(Math.max(Math.abs(dx),Math.abs(dy))<28)return;
- if(Math.abs(dx)>Math.abs(dy)){lane=Math.max(0,Math.min(2,lane+(dx>0?1:-1)))}else if(dy<0&&!jumping){jumping=true;setTimeout(()=>jumping=false,600)}
-},{passive:true});
-document.getElementById("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")startPlayer()});
+const stages=["البداية","غدير كميت (الجفرة)","بئر الوليدي","البلدة التاريخية","سوق المجلس","برحة الشريقي","ساحة العلم","متحف الحفصية الزراعي","الممر التاريخي التراثي","ديوانية آل دعيج","قصر آل دايل","قمة كميت"];
+const difficulty=[["بارد",0.78,1],["حار شوي",0.92,1.1],["حار",1.08,1.2],["حار نار",1.25,1.35],["شطة مرات",1.45,1.55]];
+let diff=2,player="",stage=0,score=0,lane=1,jump=0,paused=false,running=false,last=0,dist=0,spawn=0,objs=[],parts=[],raf=0;
+const C=document.getElementById("gameCanvas"),ctx=C.getContext("2d"),$=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("on"));$(id).classList.add("on")}
+function initDiff(){ $("diffs").innerHTML=difficulty.map((d,i)=>`<button class="${i===diff?"sel":""}" onclick="setDiff(${i})">${d[0]}</button>`).join("")}
+function setDiff(i){diff=i;initDiff()}
+function openName(){show("name");setTimeout(()=>$("nameInput").focus(),80)}
+function startPlayer(){let n=$("nameInput").value.trim();if(!n)return;player=n;localStorage.kameetName=n;stage=0;score=0;renderMap()}
+function renderMap(){show("map");$("mapName").textContent="👤 "+player;$("mapList").innerHTML=stages.map((s,i)=>`<div class="stage ${i===stage?"current ":""}${i<stage?"done":""}" ${i===stage?'onclick="startStage()"':''}><div class="num">${i===11?"🏆":i+1}</div><div><b>${s}</b><small>المرحلة ${i+1}${i===11?" • النهاية الكبرى":""}</small></div></div>`).join("")}
+function resize(){C.width=innerWidth*devicePixelRatio;C.height=innerHeight*devicePixelRatio;C.style.width=innerWidth+"px";C.style.height=innerHeight+"px";ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener("resize",resize)
+function startStage(){show("game");resize();lane=1;jump=0;dist=0;spawn=0;objs=[];parts=[];paused=false;running=true;last=performance.now();$("stageHud").textContent=stages[stage];$("scoreHud").textContent=score;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
+function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000);last=t;if(!paused){update(dt);draw()}raf=requestAnimationFrame(loop)}
+function update(dt){let speed=340*difficulty[diff][1];dist+=speed*dt;spawn-=dt;if(spawn<=0){spawn=.55+Math.random()*.35;objs.push({lane:Math.floor(Math.random()*3),y:-70,type:Math.random()<.62?"star":"rock",v:speed*(.8+Math.random()*.35)})}if(jump>0)jump-=dt;objs.forEach(o=>o.y+=o.v*dt);objs=objs.filter(o=>{let hitY=innerHeight*.79;if(o.y>hitY-35&&o.y<hitY+35&&o.lane===lane){if(o.type==="star"){score+=10;burst(laneX()*innerWidth,hitY,"#ffd75e");o.y=99999}else if(jump<=0){score=Math.max(0,score-20);burst(laneX()*innerWidth,hitY,"#e86e55");o.y=99999}}return o.y<innerHeight+100});parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.life-=dt});parts=parts.filter(p=>p.life>0);$("scoreHud").textContent=score;if(dist>2600){running=false;stage++;score+=100;if(stage>=stages.length)finish();else setTimeout(renderMap,250)}}
+function laneX(){return [.27,.5,.73][lane]}
+function draw(){let w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);let g=ctx.createLinearGradient(0,0,0,h*.6);g.addColorStop(0,"#78b9da");g.addColorStop(1,"#d9b16c");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.fillStyle="#ffe09a";ctx.beginPath();ctx.arc(w*.16,h*.17,47,0,7);ctx.fill();
+ctx.fillStyle="#33583d";ctx.beginPath();ctx.moveTo(0,h*.48);ctx.lineTo(w*.2,h*.3);ctx.lineTo(w*.36,h*.45);ctx.lineTo(w*.55,h*.18);ctx.lineTo(w*.82,h*.43);ctx.lineTo(w,h*.3);ctx.lineTo(w,h*.55);ctx.lineTo(0,h*.55);ctx.fill();ctx.fillStyle="#cfa360";ctx.fillRect(0,h*.48,w,h*.52);
+ctx.fillStyle="#49392e";ctx.beginPath();ctx.moveTo(w*.36,h*.43);ctx.lineTo(w*.64,h*.43);ctx.lineTo(w*.96,h);ctx.lineTo(w*.04,h);ctx.closePath();ctx.fill();ctx.strokeStyle="#d3ad70";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(w*.36,h*.43);ctx.lineTo(w*.04,h);ctx.moveTo(w*.64,h*.43);ctx.lineTo(w*.96,h);ctx.stroke();ctx.strokeStyle="#eee0ba";ctx.lineWidth=4;ctx.setLineDash([30,45]);ctx.beginPath();ctx.moveTo(w*.5,h*.43);ctx.lineTo(w*.5,h);ctx.stroke();ctx.setLineDash([]);
+drawPalm(.1,.45,1);drawPalm(.9,.46,1);drawHouse(.03,.43);drawHouse(.86,.44);objs.forEach(o=>drawObj(o,laneX()*0+w*[.27,.5,.73][o.lane],o.y));drawKameet(w*laneX(),h*.79,jump>0);parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill()});ctx.globalAlpha=1;ctx.fillStyle="#21181199";ctx.fillRect(w*.18,h*.065,w*.64,8);ctx.fillStyle="#d9b861";ctx.fillRect(w*.18,h*.065,w*.64*Math.min(1,dist/2600),8)}
+function drawPalm(px,py){let x=innerWidth*px,y=innerHeight*py;ctx.strokeStyle="#5c4127";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(x,y+70);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle="#2d5b39";for(let a=0;a<7;a++){let an=a*Math.PI*2/7;ctx.beginPath();ctx.ellipse(x+Math.cos(an)*27,y+Math.sin(an)*10,30,8,an,0,7);ctx.fill()}}
+function drawHouse(px,py){let x=innerWidth*px,y=innerHeight*py;ctx.fillStyle="#8b5b36";ctx.fillRect(x,y,72,70);ctx.fillStyle="#54341f";ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x+36,y-30);ctx.lineTo(x+79,y);ctx.closePath();ctx.fill();ctx.fillStyle="#e8c27b";ctx.fillRect(x+17,y+22,13,18);ctx.fillRect(x+44,y+22,13,18)}
+function drawObj(o,x,y){if(o.type==="star"){ctx.fillStyle="#ffd75e";ctx.strokeStyle="#7b5a20";ctx.lineWidth=3;star(0+x,y,23,10,5)}else{ctx.fillStyle="#8b5433";ctx.fillRect(x-24,y-28,48,56);ctx.strokeStyle="#e5d29e";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-15,y-18);ctx.lineTo(x+15,y+18);ctx.moveTo(x+15,y-18);ctx.lineTo(x-15,y+18);ctx.stroke()}}
+function star(x,y,r,R,n){let a=-Math.PI/2;ctx.beginPath();for(let i=0;i<n*2;i++){let rr=i%2?r:R;let X=x+Math.cos(a)*rr,Y=y+Math.sin(a)*rr;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);a+=Math.PI/n}ctx.closePath();ctx.fill();ctx.stroke()}
+function drawKameet(x,y,j){ctx.save();ctx.translate(x,y+(j?-55:0));ctx.fillStyle="#477653";ctx.strokeStyle="#e6c66d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-48,38);ctx.lineTo(-18,-18);ctx.lineTo(0,0);ctx.lineTo(28,-72);ctx.lineTo(55,38);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(22,-5,7,0,7);ctx.fill();ctx.fillStyle="#222";ctx.beginPath();ctx.arc(24,-5,3,0,7);ctx.fill();ctx.restore()}
+function burst(x,y,c){for(let i=0;i<14;i++)parts.push({x,y,vx:(Math.random()-.5)*180,vy:-Math.random()*190,life:.6,color:c})}
+function pauseGame(){if(!running)return;paused=!paused;$("pauseModal").classList.toggle("on",paused)}
+function get(){try{return JSON.parse(localStorage.getItem("kameetScores")||"[]")}catch(e){return[]}}
+function finish(){let a=get();a.push({name:player,score});a.sort((x,y)=>y.score-x.score);a=a.slice(0,100);localStorage.kameetScores=JSON.stringify(a);let rank=a.findIndex(x=>x.name===player&&x.score===score)+1;$("resultName").textContent=player;$("resultScore").textContent=score+" نقطة";$("resultRank").textContent="ترتيبك: "+rank;$("resultRows").innerHTML=a.slice(0,5).map((x,i)=>`<div class="row"><span>${i+1}. ${x.name}</span><b>${x.score}</b></div>`).join("");show("result")}
+function openScores(){let a=get();$("scoresRows").innerHTML=a.length?a.slice(0,20).map((x,i)=>`<div class="row"><span>${i+1}. ${x.name}</span><b>${x.score}</b></div>`).join(""):"<div class=row>لا توجد نتائج</div>";show("scores")}
+function openProfile(){let a=get(),mine=a.filter(x=>x.name===player),best=mine.length?Math.max(...mine.map(x=>x.score)):0;$("profileName").innerHTML="<span>اللقب</span><b>"+(player||"لم تبدأ بعد")+"</b>";$("profileBest").innerHTML="<span>أعلى نتيجة</span><b>"+best+"</b>";$("profileGames").innerHTML="<span>عدد اللعبات</span><b>"+mine.length+"</b>";show("profile")}
+function openChallenge(){let u=location.href.split("#")[0]+"#challenge="+encodeURIComponent(player)+"&score="+(get().find(x=>x.name===player)?.score||0);$("challengeText").value=u;show("challenge")}
+function copyChallenge(){navigator.clipboard?.writeText($("challengeText").value);$("challengeText").value=$("challengeText").value}
+function openDirect(){$("directName").textContent=player||"اكتب اسمك";show("direct")}
+let sx=0,sy=0;document.getElementById("game").addEventListener("touchstart",e=>{let t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});document.getElementById("game").addEventListener("touchend",e=>{let t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<28)return;if(Math.abs(dx)>Math.abs(dy))lane=Math.max(0,Math.min(2,lane+(dx>0?1:-1)));else if(dy<0&&jump<=0)jump=.62},{passive:true});document.getElementById("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")startPlayer()});initDiff();
 </script>
-</body>
-</html>
+</body></html>
