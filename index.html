@@ -25,10 +25,11 @@ body{touch-action:none}
 .wood{width:72px;height:22px;background:#765037;border:4px solid #593923;border-radius:7px;transform:rotate(-4deg)}
 .goat{font-size:38px;line-height:1}
 .star{font-size:30px;filter:drop-shadow(0 2px 2px #6f4b25)}
-#player{position:absolute;z-index:20;width:48px;height:68px;left:50%;transform:translateX(-50%);border-radius:20px 20px 12px 12px;background:#6d4932;box-shadow:0 5px 0 rgba(0,0,0,.18);display:none}
-#player:before{content:"";position:absolute;width:34px;height:34px;border-radius:50%;background:#b9784c;left:7px;top:-20px;border:3px solid #fff0c8}
-#player:after{content:"🎒";position:absolute;font-size:26px;right:-14px;top:20px}
-#player.female{background:#7d5360}
+#player{position:absolute;z-index:20;width:72px;height:92px;left:50%;transform:translateX(-50%);display:none;filter:drop-shadow(0 5px 3px rgba(58,37,23,.28));}
+#player svg{width:100%;height:100%;display:block}
+#player.female .male-only{display:none}
+#player.female .female-only{display:block}
+#player .female-only{display:none}
 #hud{position:absolute;z-index:50;top:env(safe-area-inset-top,10px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;color:#fff;font-weight:700;text-shadow:0 2px 3px #5b3a25;pointer-events:none}
 .badge{background:rgba(75,49,31,.55);border:1px solid rgba(255,239,196,.45);padding:8px 11px;border-radius:14px;backdrop-filter:blur(4px)}
 #controls{position:absolute;z-index:60;bottom:20px;left:0;right:0;display:flex;justify-content:center;gap:14px}
@@ -50,7 +51,42 @@ input{width:100%;height:52px;border:2px solid #cda56d;border-radius:15px;padding
 <div id="game">
   <div id="sky"></div><div id="mountain"></div>
   <div id="world"></div>
-  <div id="player"></div>
+  <div id="player" aria-label="الشخصية">
+<svg viewBox="0 0 72 92" xmlns="http://www.w3.org/2000/svg">
+  <g class="male-only">
+    <ellipse cx="36" cy="86" rx="22" ry="4" fill="#5b3b27" opacity=".25"/>
+    <path d="M17 39 Q36 29 55 39 L60 80 Q36 88 12 80Z" fill="#e8dfcf" stroke="#68462f" stroke-width="2"/>
+    <path d="M22 42 Q36 48 50 42 L51 78 Q36 82 21 78Z" fill="#f5efe2"/>
+    <path d="M15 39 Q10 48 8 61" fill="none" stroke="#d9cfbd" stroke-width="8" stroke-linecap="round"/>
+    <path d="M57 39 Q62 48 64 61" fill="none" stroke="#d9cfbd" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="36" cy="25" r="14" fill="#b9784d" stroke="#68462f" stroke-width="2"/>
+    <path d="M20 23 Q36 5 52 23 Q48 11 36 9 Q24 11 20 23Z" fill="#f7f2e7" stroke="#68462f" stroke-width="2"/>
+    <path d="M24 18 Q36 10 48 18" fill="none" stroke="#d7cdbd" stroke-width="3"/>
+    <circle cx="31" cy="25" r="1.5" fill="#4b3224"/><circle cx="41" cy="25" r="1.5" fill="#4b3224"/>
+    <path d="M32 31 Q36 33 40 31" fill="none" stroke="#6a3f2e" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M14 44 Q6 54 12 68" fill="none" stroke="#79543b" stroke-width="7" stroke-linecap="round"/>
+    <path d="M58 44 Q66 54 60 68" fill="none" stroke="#79543b" stroke-width="7" stroke-linecap="round"/>
+    <path d="M21 78 L20 88" stroke="#5d402e" stroke-width="7" stroke-linecap="round"/>
+    <path d="M51 78 L52 88" stroke="#5d402e" stroke-width="7" stroke-linecap="round"/>
+    <path d="M20 87 L13 89 M52 87 L59 89" stroke="#3f3027" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50 43 Q61 46 61 64 L51 67Z" fill="#9b4934" stroke="#693927" stroke-width="2"/>
+    <path d="M53 47 L59 52" stroke="#e2b06e" stroke-width="2"/>
+  </g>
+  <g class="female-only">
+    <ellipse cx="36" cy="86" rx="22" ry="4" fill="#5b3b27" opacity=".25"/>
+    <path d="M17 38 Q36 31 55 38 L61 81 Q36 88 11 81Z" fill="#7b5662" stroke="#5e3e43" stroke-width="2"/>
+    <circle cx="36" cy="24" r="14" fill="#b9784d" stroke="#68462f" stroke-width="2"/>
+    <path d="M20 25 Q19 8 36 7 Q53 8 52 27 L47 18 Q36 24 25 18Z" fill="#2f2927"/>
+    <path d="M22 41 Q36 48 50 41" fill="none" stroke="#d8a6a9" stroke-width="3"/>
+    <circle cx="31" cy="25" r="1.5" fill="#4b3224"/><circle cx="41" cy="25" r="1.5" fill="#4b3224"/>
+    <path d="M32 31 Q36 33 40 31" fill="none" stroke="#6a3f2e" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M15 43 Q7 55 13 67 M57 43 Q65 55 59 67" fill="none" stroke="#7b5662" stroke-width="8" stroke-linecap="round"/>
+    <path d="M21 79 L20 88 M51 79 L52 88" stroke="#5d402e" stroke-width="7" stroke-linecap="round"/>
+    <path d="M20 87 L13 89 M52 87 L59 89" stroke="#3f3027" stroke-width="4" stroke-linecap="round"/>
+    <path d="M49 44 Q61 47 61 64 L51 67Z" fill="#9b4934" stroke="#693927" stroke-width="2"/>
+  </g>
+</svg>
+</div>
   <div id="hud">
     <div class="badge">⭐ <span id="score">0</span></div>
     <div class="badge">المسار <span id="distance">1</span></div>
@@ -110,7 +146,7 @@ function render(){
   lanes.forEach((l,i)=>l.el.style.transform=`translateY(${-scrollY}px)`);
   const current=lanes.find(l=>l.id===playerLane);
   let baseY=(playerLane*laneH)-scrollY+22;
-  player.style.top=Math.max(0,baseY)+'px';
+  player.style.top=Math.max(0,baseY-10)+'px';
   player.style.left=(playerX*100)+'%';
   scoreEl.textContent=score; distanceEl.textContent=distance;
 }
