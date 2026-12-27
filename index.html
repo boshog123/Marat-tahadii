@@ -2,139 +2,218 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#102017">
-<title>تحدي كميت 🏔️</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8b531d">
+<title>تحدي كميت</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:"Trebuchet MS",Tahoma,Arial,sans-serif;background:#102017;color:#fff}
-button,input{font:inherit}button{border:0} .screen{display:none;position:absolute;inset:0}.screen.on{display:flex}
-.shell{width:min(94vw,760px);margin:auto;position:relative;z-index:2}
-.card{background:linear-gradient(145deg,#201811f5,#122019f4);border:2px solid #d9b965;border-radius:26px;box-shadow:0 20px 70px #0009,inset 0 0 0 1px #6d5228;padding:24px}
-.title{font-size:clamp(40px,9vw,72px);font-weight:900;color:#f2d177;text-align:center;text-shadow:0 4px #543719;margin:0}
-.subtitle{text-align:center;color:#ead8ac;font-size:18px;margin:8px 0 20px}
-.btn{width:100%;padding:15px;margin-top:10px;border-radius:15px;background:linear-gradient(#e4c976,#9c7332);color:#20170d;font-weight:900;font-size:19px;box-shadow:0 5px 0 #5c401c}
-.btn.dark{background:#294c37;color:#f4e4b7;box-shadow:0 5px 0 #13281c}
-input{width:100%;padding:15px;border-radius:14px;border:2px solid #caa85a;background:#fff;color:#222;text-align:center;font-size:20px;outline:none}
-.heritage-bg{position:absolute;inset:0;background:linear-gradient(#5c8d66 0%,#d7aa62 62%,#4c3320 100%);overflow:hidden}
-.heritage-bg:before{content:"";position:absolute;inset:auto 0 0;height:45%;background:linear-gradient(160deg,transparent 20%,#35533b 21% 46%,transparent 47%),linear-gradient(25deg,transparent 25%,#294531 26% 50%,transparent 51%);opacity:.95}
-.heritage-bg:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 17%,#ffe19a 0 46px,transparent 47px),linear-gradient(90deg,transparent 0 8%,#6f4a2d 8% 13%,transparent 13% 86%,#6f4a2d 86% 91%,transparent 91%);opacity:.65}
-.logo{font-size:130px;text-align:center;filter:drop-shadow(0 12px 8px #0007);margin:4px}
-.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.menu-grid .btn{margin-top:0}
-#difficulty .card{max-width:620px}.diff{display:flex;gap:8px;margin:12px 0}.diff button{flex:1;padding:12px;border-radius:12px;background:#31251a;border:1px solid #765a2d;color:#e8d4a2}.diff button.sel{background:#d0ad5c;color:#21170c;font-weight:bold}
-#map{background:linear-gradient(#5d8e66,#d5a45d 60%,#4b3320);overflow:auto;padding:14px}.maphead{position:sticky;top:0;z-index:5;max-width:780px;margin:auto;padding:13px 16px;border:2px solid #d8b866;border-radius:15px;background:#211a13ed;display:flex;justify-content:space-between;color:#f1dda8}.maplist{max-width:760px;margin:15px auto 60px;position:relative}.maplist:before{content:"";position:absolute;right:50%;top:25px;bottom:25px;width:6px;background:#d7b663;transform:translateX(50%);border-radius:6px}.stage{position:relative;width:min(94%,600px);margin:14px auto;padding:14px 17px;border:2px solid #a77f3e;border-radius:17px;background:#241b13ee;display:flex;align-items:center;gap:12px;box-shadow:0 8px 18px #0005}.stage.current{border-color:#f2cf70;box-shadow:0 0 0 3px #f2cf7044,0 10px 22px #0006}.stage.done{border-color:#579563}.num{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#d7b662;color:#24180d;font-weight:900;flex:none}.stage.done .num{background:#4c8d5c;color:#fff}.stage b{display:block;color:#f2dda8;font-size:18px}.stage small{color:#bda982}
-#game{background:#84bfdc;touch-action:none}.gameui{position:absolute;z-index:8;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;gap:7px;pointer-events:none}.hud{padding:8px 11px;border-radius:13px;background:#201811e8;border:2px solid #d7b65f;color:#f4dfac;font-weight:900}.hud.pause{pointer-events:auto;width:44px;height:44px;padding:0}
-#gameCanvas{position:absolute;inset:0;width:100%;height:100%}.help{position:absolute;z-index:8;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#201811dd;border:1px solid #d7b65f;border-radius:13px;padding:8px 12px;font-size:12px;white-space:nowrap;pointer-events:none}
-.modal{position:absolute;inset:0;z-index:20;display:none;background:#0008;align-items:center;justify-content:center;padding:20px}.modal.on{display:flex}.modal .card{width:min(92vw,520px);text-align:center}
-.rows{border:1px solid #7c5e2f;border-radius:14px;overflow:hidden}.row{display:flex;justify-content:space-between;padding:11px 13px;border-bottom:1px solid #ffffff12;color:#ead8a9}.row:last-child{border:0}.scorebig{text-align:center;color:#f0cf72;font-size:55px;font-weight:900;margin:5px}
-.profile-line{display:flex;justify-content:space-between;padding:12px;background:#ffffff08;border-radius:12px;margin:8px 0;color:#ead8a9}
-@media(max-width:560px){.menu-grid{grid-template-columns:1fr}.card{padding:18px}.logo{font-size:100px}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17100b;font-family:Tahoma,Arial,sans-serif}
+body{touch-action:none}
+#app{position:fixed;inset:0;width:100vw;height:100vh;background:#17100b}
+.screen{position:absolute;inset:0;display:none}
+.screen.active{display:flex}
+#home{align-items:center;justify-content:center;background:#17100b}
+#menuImage{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.menuShade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(0,0,0,0),rgba(0,0,0,.12))}
+.menuButtons{position:absolute;left:3.2%;top:18%;display:flex;flex-direction:column;gap:10px}
+.menuBtn{min-width:145px;padding:12px 18px;border:2px solid #f6c55c;border-radius:18px;background:linear-gradient(#704017,#3d210d);color:#fff;font-size:18px;font-weight:700;box-shadow:0 4px 0 #241205;cursor:pointer}
+.start{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);min-width:300px;padding:18px 45px;border:3px solid #ffd96d;border-radius:25px;background:linear-gradient(#ffcf36,#e88909);color:#351707;font-size:30px;font-weight:900;box-shadow:0 7px 0 #7a3c08;cursor:pointer}
+#nameScreen{align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#b87931,#3b2110 75%)}
+.nameCard{width:min(600px,88vw);padding:35px;border:4px solid #dca94f;border-radius:28px;background:rgba(55,28,12,.94);box-shadow:0 12px 35px #0008;text-align:center;color:#fff}
+.nameCard h1{margin:0 0 20px;font-size:36px;color:#ffd66a}
+.nameCard input{width:100%;padding:18px;border-radius:16px;border:2px solid #d8a84e;font-size:24px;text-align:center;direction:rtl;outline:none}
+.nameCard button{margin-top:18px;padding:15px 45px;border:0;border-radius:18px;background:#e8a51c;color:#301707;font-size:23px;font-weight:900}
+#game{background:#b87735}
+#gameCanvas{width:100%;height:100%;display:block}
+.hud{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:#fff;font-weight:900;text-shadow:0 2px 3px #000}
+.hudBox{background:#4a260eaa;border:2px solid #efc35c;border-radius:14px;padding:8px 14px;font-size:18px}
+#stageBanner{position:absolute;top:11%;left:50%;transform:translateX(-50%);padding:9px 22px;border-radius:18px;background:#3b1e0dcc;border:2px solid #e8bd55;color:#ffd76b;font-weight:900;font-size:21px;opacity:0;transition:.35s}
+#result,#scores{align-items:center;justify-content:center;background:radial-gradient(circle,#a96a29,#321b0d 80%);color:#fff}
+.panel{width:min(700px,90vw);padding:30px;border:3px solid #e4b34f;border-radius:25px;background:#3d210fd9;text-align:center}
+.panel h1{color:#ffd76a;margin-top:0}
+.bigScore{font-size:52px;color:#fff}
+.panel button{margin:8px;padding:13px 28px;border:0;border-radius:15px;background:#e3a51d;color:#321707;font-size:19px;font-weight:800}
+ol{padding-right:30px;text-align:right;line-height:1.9;font-size:20px}
+#rotate{display:none;position:fixed;z-index:99;inset:0;background:#211309;color:#ffd66a;align-items:center;justify-content:center;text-align:center;font-size:25px;font-weight:900;padding:30px}
+@media (orientation:portrait){#rotate{display:flex}#app{display:none}}
 </style>
 </head>
 <body>
-
-<section id="home" class="screen on">
- <div class="heritage-bg"></div><div class="shell">
-  <div class="card">
-   <h1 class="title">تحدي كميت</h1><div class="subtitle">مرات .. تاريخ وأصالة</div>
-   <div class="logo">🏔️</div>
-   <button class="btn" onclick="openName()">ابدأ التحدي</button>
-   <div class="menu-grid">
-    <button class="btn dark" onclick="openScores()">🏆 لوحة الشرف</button>
-    <button class="btn dark" onclick="openProfile()">👤 ملفي</button>
-    <button class="btn dark" onclick="openChallenge()">🔗 تحدي بالرابط</button>
-    <button class="btn dark" onclick="openDirect()">⚔️ تحدي مباشر</button>
-   </div>
+<div id="rotate">أدر الجهاز بالعرض للعب<br>↔️</div>
+<div id="app">
+<section id="home" class="screen active">
+  <img id="menuImage" src="assets/menu.png" alt="">
+  <div class="menuShade"></div>
+  <div class="menuButtons">
+    <button class="menuBtn" onclick="showScores()">🏆 لوحة الشرف</button>
+    <button class="menuBtn" onclick="showProfile()">👤 ملفي</button>
   </div>
- </div>
+  <button class="start" onclick="startName()">▶ ابدأ التحدي</button>
 </section>
 
-<section id="difficulty" class="screen">
- <div class="heritage-bg"></div><div class="shell"><div class="card">
-  <h2 class="title">اختر الصعوبة</h2><div class="subtitle">كلما ارتفعت الصعوبة زادت سرعة اللعبة</div>
-  <div class="diff" id="diffs"></div>
-  <button class="btn" onclick="openName()">التالي</button><button class="btn dark" onclick="show('home')">رجوع</button>
- </div></div>
-</section>
-
-<section id="name" class="screen">
- <div class="heritage-bg"></div><div class="shell"><div class="card">
-  <h2 class="title">اكتب لقبك</h2><div class="subtitle">سيظهر اسمك في لوحة الشرف</div>
-  <input id="nameInput" maxlength="24" placeholder="اسم اللاعب">
-  <button class="btn" onclick="startPlayer()">ابدأ</button><button class="btn dark" onclick="show('home')">رجوع</button>
- </div></div>
-</section>
-
-<section id="map" class="screen">
- <div class="maphead"><b>خريطة تحدي كميت</b><span id="mapName"></span></div><div id="mapList" class="maplist"></div>
+<section id="nameScreen" class="screen">
+  <div class="nameCard">
+    <h1>تحدي كميت</h1>
+    <p>اكتب اسمك وابدأ الرحلة من مرات إلى قمة كميت</p>
+    <input id="nameInput" maxlength="18" placeholder="اسم اللاعب">
+    <br><button onclick="beginGame()">ابدأ اللعب</button>
+  </div>
 </section>
 
 <section id="game" class="screen">
- <canvas id="gameCanvas"></canvas>
- <div class="gameui"><div class="hud" id="stageHud">البداية</div><div class="hud">⭐ <span id="scoreHud">0</span></div><button class="hud pause" onclick="pauseGame()">Ⅱ</button></div>
- <div class="help">اسحب يمين/يسار لتغيير المسار • اسحب للأعلى للقفز</div>
- <div id="pauseModal" class="modal"><div class="card"><h2 class="title" style="font-size:38px">متوقف</h2><button class="btn" onclick="pauseGame()">▶ متابعة</button><button class="btn dark" onclick="renderMap()">خروج للخريطة</button></div></div>
+  <canvas id="gameCanvas"></canvas>
+  <div class="hud">
+    <div class="hudBox">⭐ <span id="score">0</span></div>
+    <div class="hudBox">🏔️ <span id="stage">البداية</span></div>
+    <div class="hudBox">📍 <span id="progress">0%</span></div>
+  </div>
+  <div id="stageBanner"></div>
 </section>
 
-<section id="result" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
- <h2 class="title">🏆 النتيجة</h2><div id="resultName" class="subtitle"></div><div id="resultScore" class="scorebig"></div><div id="resultRank" class="subtitle"></div><div id="resultRows" class="rows"></div>
- <button class="btn" onclick="openScores()">لوحة الشرف</button><button class="btn dark" onclick="renderMap()">كمّل اللعب</button>
-</div></div></section>
+<section id="result" class="screen">
+  <div class="panel">
+    <h1 id="resultTitle">أحسنت!</h1>
+    <div class="bigScore" id="finalScore">0</div>
+    <p id="finalStage"></p>
+    <button onclick="restart()">العب مرة أخرى</button>
+    <button onclick="showScores()">لوحة الشرف</button>
+    <button onclick="home()">الرئيسية</button>
+  </div>
+</section>
 
-<section id="scores" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
- <h2 class="title" style="font-size:45px">🏆 لوحة الشرف</h2><div class="diff"><button class="sel">اليوم</button><button>الأسبوع</button><button>الشهر</button><button>الأبطال</button></div>
- <div id="scoresRows" class="rows"></div><button class="btn dark" onclick="show('home')">رجوع</button>
-</div></div></section>
-
-<section id="profile" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
- <h2 class="title" style="font-size:45px">ملفي</h2><div id="profileName" class="profile-line"></div><div id="profileBest" class="profile-line"></div><div id="profileGames" class="profile-line"></div>
- <button class="btn" onclick="openName()">تغيير اللقب</button><button class="btn dark" onclick="show('home')">رجوع</button>
-</div></div></section>
-
-<section id="challenge" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
- <h2 class="title" style="font-size:43px">تحدي بالرابط</h2><div class="subtitle">أنشئ تحدياً باسمك وشارك الرابط</div><input id="challengeText" readonly><button class="btn" onclick="copyChallenge()">انسخ النص</button><button class="btn dark" onclick="show('home')">رجوع</button>
-</div></div></section>
-
-<section id="direct" class="screen"><div class="heritage-bg"></div><div class="shell"><div class="card">
- <h2 class="title" style="font-size:43px">تحدي مباشر</h2><div class="subtitle">تحدي محلي تجريبي على نفس الجهاز</div><div class="profile-line"><span>أنت</span><b id="directName">—</b></div><div class="profile-line"><span>خصم كميت</span><b id="opponent">كميت العشوائي</b></div>
- <button class="btn" onclick="startPlayer()">ابدأ التحدي</button><button class="btn dark" onclick="show('home')">رجوع</button>
-</div></div></section>
+<section id="scores" class="screen">
+  <div class="panel">
+    <h1>🏆 لوحة الشرف</h1>
+    <ol id="scoreList"></ol>
+    <button onclick="home()">الرئيسية</button>
+    <button onclick="restart()">ابدأ اللعب</button>
+  </div>
+</section>
+</div>
 
 <script>
-const stages=["البداية","غدير كميت (الجفرة)","بئر الوليدي","البلدة التاريخية","سوق المجلس","برحة الشريقي","ساحة العلم","متحف الحفصية الزراعي","الممر التاريخي التراثي","ديوانية آل دعيج","قصر آل دايل","قمة كميت"];
-const difficulty=[["بارد",0.78,1],["حار شوي",0.92,1.1],["حار",1.08,1.2],["حار نار",1.25,1.35],["شطة مرات",1.45,1.55]];
-let diff=2,player="",stage=0,score=0,lane=1,jump=0,paused=false,running=false,last=0,dist=0,spawn=0,objs=[],parts=[],raf=0;
-const C=document.getElementById("gameCanvas"),ctx=C.getContext("2d"),$=id=>document.getElementById(id);
-function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("on"));$(id).classList.add("on")}
-function initDiff(){ $("diffs").innerHTML=difficulty.map((d,i)=>`<button class="${i===diff?"sel":""}" onclick="setDiff(${i})">${d[0]}</button>`).join("")}
-function setDiff(i){diff=i;initDiff()}
-function openName(){show("name");setTimeout(()=>$("nameInput").focus(),80)}
-function startPlayer(){let n=$("nameInput").value.trim();if(!n)return;player=n;localStorage.kameetName=n;stage=0;score=0;renderMap()}
-function renderMap(){show("map");$("mapName").textContent="👤 "+player;$("mapList").innerHTML=stages.map((s,i)=>`<div class="stage ${i===stage?"current ":""}${i<stage?"done":""}" ${i===stage?'onclick="startStage()"':''}><div class="num">${i===11?"🏆":i+1}</div><div><b>${s}</b><small>المرحلة ${i+1}${i===11?" • النهاية الكبرى":""}</small></div></div>`).join("")}
-function resize(){C.width=innerWidth*devicePixelRatio;C.height=innerHeight*devicePixelRatio;C.style.width=innerWidth+"px";C.style.height=innerHeight+"px";ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
-addEventListener("resize",resize)
-function startStage(){show("game");resize();lane=1;jump=0;dist=0;spawn=0;objs=[];parts=[];paused=false;running=true;last=performance.now();$("stageHud").textContent=stages[stage];$("scoreHud").textContent=score;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
-function loop(t){if(!running)return;let dt=Math.min(.04,(t-last)/1000);last=t;if(!paused){update(dt);draw()}raf=requestAnimationFrame(loop)}
-function update(dt){let speed=340*difficulty[diff][1];dist+=speed*dt;spawn-=dt;if(spawn<=0){spawn=.55+Math.random()*.35;objs.push({lane:Math.floor(Math.random()*3),y:-70,type:Math.random()<.62?"star":"rock",v:speed*(.8+Math.random()*.35)})}if(jump>0)jump-=dt;objs.forEach(o=>o.y+=o.v*dt);objs=objs.filter(o=>{let hitY=innerHeight*.79;if(o.y>hitY-35&&o.y<hitY+35&&o.lane===lane){if(o.type==="star"){score+=10;burst(laneX()*innerWidth,hitY,"#ffd75e");o.y=99999}else if(jump<=0){score=Math.max(0,score-20);burst(laneX()*innerWidth,hitY,"#e86e55");o.y=99999}}return o.y<innerHeight+100});parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.life-=dt});parts=parts.filter(p=>p.life>0);$("scoreHud").textContent=score;if(dist>2600){running=false;stage++;score+=100;if(stage>=stages.length)finish();else setTimeout(renderMap,250)}}
-function laneX(){return [.27,.5,.73][lane]}
-function draw(){let w=innerWidth,h=innerHeight;ctx.clearRect(0,0,w,h);let g=ctx.createLinearGradient(0,0,0,h*.6);g.addColorStop(0,"#78b9da");g.addColorStop(1,"#d9b16c");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);ctx.fillStyle="#ffe09a";ctx.beginPath();ctx.arc(w*.16,h*.17,47,0,7);ctx.fill();
-ctx.fillStyle="#33583d";ctx.beginPath();ctx.moveTo(0,h*.48);ctx.lineTo(w*.2,h*.3);ctx.lineTo(w*.36,h*.45);ctx.lineTo(w*.55,h*.18);ctx.lineTo(w*.82,h*.43);ctx.lineTo(w,h*.3);ctx.lineTo(w,h*.55);ctx.lineTo(0,h*.55);ctx.fill();ctx.fillStyle="#cfa360";ctx.fillRect(0,h*.48,w,h*.52);
-ctx.fillStyle="#49392e";ctx.beginPath();ctx.moveTo(w*.36,h*.43);ctx.lineTo(w*.64,h*.43);ctx.lineTo(w*.96,h);ctx.lineTo(w*.04,h);ctx.closePath();ctx.fill();ctx.strokeStyle="#d3ad70";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(w*.36,h*.43);ctx.lineTo(w*.04,h);ctx.moveTo(w*.64,h*.43);ctx.lineTo(w*.96,h);ctx.stroke();ctx.strokeStyle="#eee0ba";ctx.lineWidth=4;ctx.setLineDash([30,45]);ctx.beginPath();ctx.moveTo(w*.5,h*.43);ctx.lineTo(w*.5,h);ctx.stroke();ctx.setLineDash([]);
-drawPalm(.1,.45,1);drawPalm(.9,.46,1);drawHouse(.03,.43);drawHouse(.86,.44);objs.forEach(o=>drawObj(o,laneX()*0+w*[.27,.5,.73][o.lane],o.y));drawKameet(w*laneX(),h*.79,jump>0);parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,7);ctx.fill()});ctx.globalAlpha=1;ctx.fillStyle="#21181199";ctx.fillRect(w*.18,h*.065,w*.64,8);ctx.fillStyle="#d9b861";ctx.fillRect(w*.18,h*.065,w*.64*Math.min(1,dist/2600),8)}
-function drawPalm(px,py){let x=innerWidth*px,y=innerHeight*py;ctx.strokeStyle="#5c4127";ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(x,y+70);ctx.lineTo(x,y);ctx.stroke();ctx.fillStyle="#2d5b39";for(let a=0;a<7;a++){let an=a*Math.PI*2/7;ctx.beginPath();ctx.ellipse(x+Math.cos(an)*27,y+Math.sin(an)*10,30,8,an,0,7);ctx.fill()}}
-function drawHouse(px,py){let x=innerWidth*px,y=innerHeight*py;ctx.fillStyle="#8b5b36";ctx.fillRect(x,y,72,70);ctx.fillStyle="#54341f";ctx.beginPath();ctx.moveTo(x-7,y);ctx.lineTo(x+36,y-30);ctx.lineTo(x+79,y);ctx.closePath();ctx.fill();ctx.fillStyle="#e8c27b";ctx.fillRect(x+17,y+22,13,18);ctx.fillRect(x+44,y+22,13,18)}
-function drawObj(o,x,y){if(o.type==="star"){ctx.fillStyle="#ffd75e";ctx.strokeStyle="#7b5a20";ctx.lineWidth=3;star(0+x,y,23,10,5)}else{ctx.fillStyle="#8b5433";ctx.fillRect(x-24,y-28,48,56);ctx.strokeStyle="#e5d29e";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x-15,y-18);ctx.lineTo(x+15,y+18);ctx.moveTo(x+15,y-18);ctx.lineTo(x-15,y+18);ctx.stroke()}}
-function star(x,y,r,R,n){let a=-Math.PI/2;ctx.beginPath();for(let i=0;i<n*2;i++){let rr=i%2?r:R;let X=x+Math.cos(a)*rr,Y=y+Math.sin(a)*rr;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);a+=Math.PI/n}ctx.closePath();ctx.fill();ctx.stroke()}
-function drawKameet(x,y,j){ctx.save();ctx.translate(x,y+(j?-55:0));ctx.fillStyle="#477653";ctx.strokeStyle="#e6c66d";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-48,38);ctx.lineTo(-18,-18);ctx.lineTo(0,0);ctx.lineTo(28,-72);ctx.lineTo(55,38);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(22,-5,7,0,7);ctx.fill();ctx.fillStyle="#222";ctx.beginPath();ctx.arc(24,-5,3,0,7);ctx.fill();ctx.restore()}
-function burst(x,y,c){for(let i=0;i<14;i++)parts.push({x,y,vx:(Math.random()-.5)*180,vy:-Math.random()*190,life:.6,color:c})}
-function pauseGame(){if(!running)return;paused=!paused;$("pauseModal").classList.toggle("on",paused)}
-function get(){try{return JSON.parse(localStorage.getItem("kameetScores")||"[]")}catch(e){return[]}}
-function finish(){let a=get();a.push({name:player,score});a.sort((x,y)=>y.score-x.score);a=a.slice(0,100);localStorage.kameetScores=JSON.stringify(a);let rank=a.findIndex(x=>x.name===player&&x.score===score)+1;$("resultName").textContent=player;$("resultScore").textContent=score+" نقطة";$("resultRank").textContent="ترتيبك: "+rank;$("resultRows").innerHTML=a.slice(0,5).map((x,i)=>`<div class="row"><span>${i+1}. ${x.name}</span><b>${x.score}</b></div>`).join("");show("result")}
-function openScores(){let a=get();$("scoresRows").innerHTML=a.length?a.slice(0,20).map((x,i)=>`<div class="row"><span>${i+1}. ${x.name}</span><b>${x.score}</b></div>`).join(""):"<div class=row>لا توجد نتائج</div>";show("scores")}
-function openProfile(){let a=get(),mine=a.filter(x=>x.name===player),best=mine.length?Math.max(...mine.map(x=>x.score)):0;$("profileName").innerHTML="<span>اللقب</span><b>"+(player||"لم تبدأ بعد")+"</b>";$("profileBest").innerHTML="<span>أعلى نتيجة</span><b>"+best+"</b>";$("profileGames").innerHTML="<span>عدد اللعبات</span><b>"+mine.length+"</b>";show("profile")}
-function openChallenge(){let u=location.href.split("#")[0]+"#challenge="+encodeURIComponent(player)+"&score="+(get().find(x=>x.name===player)?.score||0);$("challengeText").value=u;show("challenge")}
-function copyChallenge(){navigator.clipboard?.writeText($("challengeText").value);$("challengeText").value=$("challengeText").value}
-function openDirect(){$("directName").textContent=player||"اكتب اسمك";show("direct")}
-let sx=0,sy=0;document.getElementById("game").addEventListener("touchstart",e=>{let t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});document.getElementById("game").addEventListener("touchend",e=>{let t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<28)return;if(Math.abs(dx)>Math.abs(dy))lane=Math.max(0,Math.min(2,lane+(dx>0?1:-1)));else if(dy<0&&jump<=0)jump=.62},{passive:true});document.getElementById("nameInput").addEventListener("keydown",e=>{if(e.key==="Enter")startPlayer()});initDiff();
+const stages=[
+"البداية","غدير كميت (الجفرة)","بئر الوليدي","البلدة التاريخية","سوق المجلس",
+"برحة الشريقي","ساحة العلم","متحف الحفصية الزراعي","الممر التاريخي التراثي",
+"ديوانية آل دعيج","قصر آل دايل","قمة كميت"
+];
+
+let player="",score=0,stageIndex=0,distance=0,gameRunning=false;
+let lane=1,targetLane=1,jump=0,vy=0,objects=[],last=0,spawn=0;
+const canvas=document.getElementById("gameCanvas"),ctx=canvas.getContext("2d");
+function q(id){return document.getElementById(id)}
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));q(id).classList.add("active")}
+function home(){gameRunning=false;show("home")}
+function startName(){show("nameScreen");setTimeout(()=>q("nameInput").focus(),100)}
+function beginGame(){
+ player=q("nameInput").value.trim()||"لاعب كميت";
+ localStorage.setItem("kameetName",player); restart();
+}
+function restart(){
+ score=0;stageIndex=0;distance=0;lane=targetLane=1;jump=0;vy=0;objects=[];spawn=0;gameRunning=true;
+ show("game");resize();last=performance.now();requestAnimationFrame(loop);announceStage();
+}
+function stageDifficulty(){return 1+stageIndex*.12}
+function announceStage(){
+ q("stage").textContent=stages[stageIndex];
+ q("stageBanner").textContent=stages[stageIndex];
+ q("stageBanner").style.opacity=1;
+ setTimeout(()=>q("stageBanner").style.opacity=0,1200);
+}
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener("resize",resize);
+
+function spawnObject(){
+ const type=Math.random()<.72?"rock":"star";
+ objects.push({lane:Math.floor(Math.random()*3),y:-60,type});
+}
+function loop(t){
+ if(!gameRunning)return;
+ const dt=Math.min(32,t-last);last=t;
+ const d=dt/16.67;
+ distance+=d*stageDifficulty()*0.75;
+ const newStage=Math.min(stages.length-1,Math.floor(distance/650));
+ if(newStage!==stageIndex){stageIndex=newStage;announceStage()}
+ score+=Math.floor(d*stageDifficulty());
+ lane+=(targetLane-lane)*.18*d;
+ if(jump>0){jump+=vy*d;vy+=1.15*d;if(jump<=0){jump=0;vy=0}}
+ spawn+=dt;
+ const interval=Math.max(330,720-stageIndex*28);
+ if(spawn>interval){spawn=0;spawnObject()}
+ objects.forEach(o=>o.y+=d*(7+stageIndex*.55));
+ const playerY=canvas.height/devicePixelRatio-115-jump;
+ const playerX=(innerWidth*.24)+(lane*(innerWidth*.26));
+ for(const o of objects){
+   const ox=innerWidth*.24+(o.lane*(innerWidth*.26));
+   if(o.y>playerY-45&&o.y<playerY+35&&Math.abs(ox-playerX)<48){
+      if(o.type==="star"){score+=150;o.hit=true}
+      else if(jump<35){finish()}
+   }
+ }
+ objects=objects.filter(o=>o.y<innerHeight+100&&!o.hit);
+ draw(playerX,playerY);
+ q("score").textContent=score;
+ q("progress").textContent=Math.min(100,Math.floor((distance/(650*(stages.length-1)))*100))+"%";
+ requestAnimationFrame(loop);
+}
+function draw(px,py){
+ const w=innerWidth,h=innerHeight;
+ ctx.clearRect(0,0,w,h);
+ const grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,"#72b9d6");grad.addColorStop(.52,"#e4a45b");grad.addColorStop(1,"#9a5d2b");ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ // mountain
+ ctx.fillStyle="#75502e";ctx.beginPath();ctx.moveTo(0,h*.38);ctx.lineTo(w*.2,h*.17);ctx.lineTo(w*.34,h*.32);ctx.lineTo(w*.48,h*.08);ctx.lineTo(w*.64,h*.35);ctx.lineTo(w*.82,h*.16);ctx.lineTo(w,h*.35);ctx.lineTo(w,h*.58);ctx.lineTo(0,h*.58);ctx.fill();
+ // road
+ ctx.fillStyle="#c08a4b";ctx.beginPath();ctx.moveTo(w*.08,h);ctx.lineTo(w*.33,h*.42);ctx.lineTo(w*.67,h*.42);ctx.lineTo(w*.92,h);ctx.closePath();ctx.fill();
+ ctx.strokeStyle="#e7c07a";ctx.lineWidth=4;for(let i=0;i<3;i++){let x=w*.27+i*w*.23;ctx.beginPath();ctx.moveTo(x,h*.43);ctx.lineTo(x+(i-1)*w*.09,h);ctx.stroke()}
+ // heritage buildings
+ ctx.fillStyle="#9a6331";for(let i=0;i<5;i++){let x=i*w*.23;ctx.fillRect(x,h*.31,90,85)}
+ ctx.fillStyle="#5b3419";for(let i=0;i<5;i++){let x=i*w*.23+24;ctx.fillRect(x,h*.35,20,22)}
+ // objects
+ objects.forEach(o=>{
+   let ox=w*.24+(o.lane*w*.26);
+   if(o.type==="star"){ctx.font="34px Arial";ctx.textAlign="center";ctx.fillText("⭐",ox,o.y)}
+   else{ctx.fillStyle="#4b392c";ctx.beginPath();ctx.arc(ox,o.y,25,0,Math.PI*2);ctx.fill();ctx.fillStyle="#6b5540";ctx.beginPath();ctx.arc(ox-7,o.y-7,8,0,Math.PI*2);ctx.fill()}
+ });
+ // player
+ ctx.save();ctx.translate(px,py);
+ ctx.font="68px Arial";ctx.textAlign="center";ctx.fillText("🏃",0,0);
+ ctx.font="24px Arial";ctx.fillStyle="#fff";ctx.fillText("كميت",0,32);ctx.restore();
+}
+function finish(){
+ if(!gameRunning)return;
+ gameRunning=false;
+ const scores=JSON.parse(localStorage.getItem("kameetScores")||"[]");
+ scores.push({name:player,score,stage:stages[stageIndex],date:new Date().toLocaleDateString("ar-SA")});
+ scores.sort((a,b)=>b.score-a.score);scores.splice(10);
+ localStorage.setItem("kameetScores",JSON.stringify(scores));
+ q("finalScore").textContent=score;
+ q("finalStage").textContent="وصلت إلى: "+stages[stageIndex];
+ q("resultTitle").textContent=stageIndex===stages.length-1?"🏆 وصلت إلى قمة كميت!":"أحسنت يا "+player;
+ show("result");
+}
+let sx=0,sy=0;
+canvas.addEventListener("touchstart",e=>{const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+canvas.addEventListener("touchend",e=>{
+ const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+ if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>35) targetLane=Math.max(0,Math.min(2,targetLane+(dx>0?1:-1)));
+ else if(dy<-35&&jump===0){jump=1;vy=13}
+},{passive:true});
+addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft")targetLane=Math.max(0,targetLane-1);
+ if(e.key==="ArrowRight")targetLane=Math.min(2,targetLane+1);
+ if((e.key==="ArrowUp"||e.key===" ")&&jump===0){jump=1;vy=13}
+});
+function showScores(){
+ const list=q("scoreList");const scores=JSON.parse(localStorage.getItem("kameetScores")||"[]");
+ list.innerHTML=scores.length?scores.map((s,i)=>`<li><b>${s.name}</b> — ${s.score} نقطة — ${s.stage}</li>`).join(""):"لا توجد نتائج بعد";
+ show("scores");
+}
+function showProfile(){
+ const n=localStorage.getItem("kameetName")||"لم تسجل اسمًا بعد";
+ const scores=JSON.parse(localStorage.getItem("kameetScores")||"[]");
+ alert("اللاعب: "+n+"\nأفضل نتيجة: "+(scores.find(s=>s.name===n)?.score||0));
+}
+q("nameInput").value=localStorage.getItem("kameetName")||"";
 </script>
-</body></html>
+</body>
+</html>
