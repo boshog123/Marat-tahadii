@@ -112,101 +112,201 @@ input{width:100%;height:52px;border:2px solid #cda56d;border-radius:15px;padding
   </div>
 </div>
 <script>
-const world=document.getElementById('world'), player=document.getElementById('player');
-const scoreEl=document.getElementById('score'), distanceEl=document.getElementById('distance');
-const start=document.getElementById('start'), msg=document.getElementById('message');
-let lanes=[], laneId=0, playerLane=0, playerX=.5, score=0, distance=1;
-let scrollY=0, running=false, gender='male', name='';
+const world=document.getElementById('world');
+const player=document.getElementById('player');
+const scoreEl=document.getElementById('score');
+const distanceEl=document.getElementById('distance');
+const start=document.getElementById('start');
 
-const laneH=112, triggerFromTop=2, visibleLanes=8;
+let lanes=[];
+let playerLane=0;
+let playerX=.5;
+let score=0;
+let distance=1;
+let cameraY=0;
+let cameraTarget=0;
+let running=false;
+let gender='male';
+let name='';
+
+const laneH=112;
+const visibleLanes=8;
+const triggerLanesFromTop=2;
 const obstacles=['rock','palm','pot','wood','goat','star'];
 
-function makeLane(index, y){
-  const el=document.createElement('div'); el.className='lane'; el.dataset.id=index; el.style.top=y+'px';
+function bottomLaneTop(){
+  return Math.max(0, innerHeight-laneH-78);
+}
+function laneTop(id){
+  return bottomLaneTop()-(id*laneH);
+}
+
+function makeLane(id){
+  const el=document.createElement('div');
+  el.className='lane';
+  el.dataset.id=id;
+  el.style.top=laneTop(id)+'px';
+
   const count=2+Math.floor(Math.random()*3);
   for(let i=0;i<count;i++){
     const type=obstacles[Math.floor(Math.random()*obstacles.length)];
-    const o=document.createElement('div'); o.className=type;
+    const o=document.createElement('div');
+    o.className=type;
     if(type==='goat') o.textContent='🐐';
     if(type==='star') o.textContent='⭐';
+
     o.style.left=(8+Math.random()*84)+'%';
     o.style.top=(18+Math.random()*58)+'px';
+
     if(type==='rock') o.style.top=(58+Math.random()*28)+'px';
     if(type==='palm') o.style.top=(35+Math.random()*15)+'px';
+
     el.appendChild(o);
   }
-  world.appendChild(el); lanes.push({el,id:index});
+
+  world.appendChild(el);
+  lanes.push({el,id});
 }
+
 function build(){
-  world.innerHTML=''; lanes=[]; laneId=0;
-  for(let i=0;i<visibleLanes+4;i++) makeLane(laneId++, i*laneH);
-  playerLane=0; scrollY=0; playerX=.5; score=0; distance=1; render();
+  world.innerHTML='';
+  lanes=[];
+  playerLane=0;
+  playerX=.5;
+  score=0;
+  distance=1;
+  cameraY=0;
+  cameraTarget=0;
+
+  // Bottom lane first, then lanes going upward.
+  const total=Math.ceil(innerHeight/laneH)+8;
+  for(let i=0;i<total;i++) makeLane(i);
+
+  render();
 }
+
 function render(){
-  lanes.forEach((l,i)=>l.el.style.transform=`translateY(${-scrollY}px)`);
-  const current=lanes.find(l=>l.id===playerLane);
-  let baseY=(playerLane*laneH)-scrollY+22;
-  player.style.top=Math.max(0,baseY-18)+'px';
+  lanes.forEach(l=>{
+    l.el.style.top=(laneTop(l.id)-cameraY)+'px';
+  });
+
+  // The player belongs to his lane, but once the camera starts,
+  // the player remains in the lower part of the screen.
+  const y=laneTop(playerLane)-cameraY+10;
+  player.style.top=y+'px';
   player.style.left=(playerX*100)+'%';
-  scoreEl.textContent=score; distanceEl.textContent=distance;
+
+  scoreEl.textContent=score;
+  distanceEl.textContent=distance;
 }
-function scrollIfNeeded(){
-  // Keep the player in the lower part of the screen.
-  // Once he reaches the upper trigger area, the world scrolls upward
-  // while the player stays visually below.
-  const triggerY = Math.max(180, innerHeight * 0.42);
-  const playerWorldY = playerLane * laneH;
-  const desiredWorldY = scrollY + triggerY;
 
-  if(playerWorldY < desiredWorldY){
-    scrollY = playerWorldY - triggerY;
-  }
-
-  // Keep a generous buffer of new lanes above the screen.
+function ensureNewLanes(){
+  // Remove lanes far below the screen.
   lanes=lanes.filter(l=>{
-    const y=l.id*laneH-scrollY;
-    if(y>innerHeight+laneH*2){l.el.remove();return false}
+    const y=laneTop(l.id)-cameraY;
+    if(y>innerHeight+laneH*2){
+      l.el.remove();
+      return false;
+    }
     return true;
   });
 
-  let maxId=lanes.length?Math.max(...lanes.map(l=>l.id)):playerLane;
-  while(maxId*laneH-scrollY < innerHeight+laneH*5){
+  // Always keep many fresh lanes above the screen.
+  let maxId=lanes.length ? Math.max(...lanes.map(l=>l.id)) : playerLane;
+  while(laneTop(maxId)-cameraY > -laneH*4){
     maxId++;
-    makeLane(maxId,maxId*laneH);
+    makeLane(maxId);
   }
+}
+
+function animateCamera(){
+  const diff=cameraTarget-cameraY;
+
+  if(Math.abs(diff)<0.5){
+    cameraY=cameraTarget;
+    render();
+    ensureNewLanes();
+    return;
+  }
+
+  cameraY += diff*0.16;
+  render();
+  requestAnimationFrame(animateCamera);
+}
+
+function checkCamera(){
+  const playerScreenY=laneTop(playerLane)-cameraY;
+
+  // When the player reaches the lane that is two lanes from the top,
+  // the world scrolls upward and new lanes enter from above.
+  const triggerY=triggerLanesFromTop*laneH;
+
+  if(playerScreenY <= triggerY){
+    const playerStayY=innerHeight*0.68;
+    cameraTarget=Math.max(0,laneTop(playerLane)-playerStayY);
+    ensureNewLanes();
+    requestAnimationFrame(animateCamera);
+  }
+}
+
+function move(dir){
+  if(!running)return;
+
+  if(dir==='left'){
+    playerX=Math.max(.08,playerX-.12);
+  }
+
+  if(dir==='right'){
+    playerX=Math.min(.92,playerX+.12);
+  }
+
+  if(dir==='up'){
+    playerLane++;
+    distance++;
+    score+=10;
+    checkCamera();
+  }
+
   render();
 }
-function move(dir){
- if(!running)return;
- if(dir==='left') playerX=Math.max(.08,playerX-.12);
- if(dir==='right') playerX=Math.min(.92,playerX+.12);
- if(dir==='up'){
-   playerLane++;
-   distance++;
-   score+=10;
-   scrollIfNeeded();
- }
- render();
-}
-document.querySelectorAll('.ctrl').forEach(b=>{
- b.addEventListener('pointerdown',e=>{e.preventDefault();move(b.dataset.dir)})
+
+document.querySelectorAll('.ctrl').forEach(button=>{
+  button.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    move(button.dataset.dir);
+  });
 });
+
 document.addEventListener('keydown',e=>{
- if(e.key==='ArrowLeft')move('left');
- if(e.key==='ArrowRight')move('right');
- if(e.key==='ArrowUp')move('up');
+  if(e.key==='ArrowLeft') move('left');
+  if(e.key==='ArrowRight') move('right');
+  if(e.key==='ArrowUp') move('up');
 });
-document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
- gender=b.dataset.gender;
- document.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');
+
+document.querySelectorAll('.choice').forEach(button=>{
+  button.onclick=()=>{
+    gender=button.dataset.gender;
+    document.querySelectorAll('.choice').forEach(x=>x.classList.remove('active'));
+    button.classList.add('active');
+  };
 });
+
 document.getElementById('startBtn').onclick=()=>{
- name=document.getElementById('name').value.trim()||'لاعب';
- player.className=gender==='female'?'female':'';
- start.style.display='none'; running=true; build(); player.style.display='block'; render();
+  name=document.getElementById('name').value.trim()||'لاعب';
+  player.className=gender==='female'?'female':'';
+  start.style.display='none';
+  running=true;
+  build();
+  player.style.display='block';
+  render();
 };
-window.addEventListener('resize',render);
+
+window.addEventListener('resize',()=>{
+  if(running){
+    render();
+    ensureNewLanes();
+  }
+});
 </script>
 </body>
 </html>
