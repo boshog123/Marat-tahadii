@@ -8,126 +8,146 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#c99057;font-family:Arial,sans-serif}
 body{touch-action:none}
-#game{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(#e9b86f 0%,#f3d08c 48%,#9a6a3f 49%,#6e4b32 100%)}
-.sky{position:absolute;inset:0 0 45%;background:linear-gradient(#e8b76d,#f8dba2)}
-.mountain{position:absolute;left:4%;right:4%;bottom:43%;height:24%;background:#8b5b3b;clip-path:polygon(0 100%,12% 55%,24% 76%,39% 25%,53% 63%,69% 15%,84% 59%,100% 32%,100% 100%);opacity:.9}
-.sun{position:absolute;width:70px;height:70px;border-radius:50%;background:#ffd37a;top:7%;left:9%;box-shadow:0 0 35px #ffd37a}
-.hud{position:absolute;z-index:20;top:0;left:0;right:0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;color:white}
-.badge{background:rgba(64,42,27,.8);border:2px solid #e5bb69;border-radius:14px;padding:7px 12px;font-weight:700;box-shadow:0 3px 10px #0004}
-#world{position:absolute;left:0;right:0;top:15%;bottom:16%;overflow:hidden}
-.lane{position:absolute;left:0;width:100%;height:13%;background:linear-gradient(#6f4931,#805438);border-top:3px solid #c79a5c;border-bottom:3px solid #4e3526;display:flex;align-items:center;overflow:hidden}
-.lane:nth-child(even){background:linear-gradient(#76513a,#95613f)}
-.lane:after{content:"";position:absolute;left:0;right:0;top:48%;height:5px;background:#c99d61;opacity:.5}
-.obstacle{position:absolute;z-index:5;font-size:30px;filter:drop-shadow(0 4px 2px #0005)}
-.collect{position:absolute;z-index:6;font-size:28px;filter:drop-shadow(0 2px 4px #0006)}
-#player{position:absolute;z-index:10;font-size:42px;left:50%;transform:translateX(-50%);bottom:2%;transition:left .12s,bottom .18s}
-.controls{position:absolute;z-index:30;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:10px;direction:ltr}
-.btn{width:64px;height:56px;border-radius:18px;border:2px solid #e5bb69;background:#4b3023e8;color:white;font-size:26px;font-weight:bold;box-shadow:0 5px 12px #0005}
-.btn:active{transform:scale(.94);background:#69442e}
-.overlay{position:absolute;z-index:50;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#4c3028cc,#2b1b13e8);padding:24px}
-.card{width:min(92%,420px);background:#f5dfb5;border:4px solid #8b5a36;border-radius:26px;padding:24px;text-align:center;box-shadow:0 15px 40px #0008}
+#game{position:relative;width:100%;height:100%;overflow:hidden;background:linear-gradient(#e8b86f 0%,#f4d69b 45%,#8c5c3b 46%,#63422e 100%)}
+.sky{position:absolute;inset:0 0 46%;background:linear-gradient(#e7b56b,#f7dca5)}
+.sun{position:absolute;width:62px;height:62px;border-radius:50%;background:#ffd477;top:7%;left:8%;box-shadow:0 0 35px #ffd477}
+.mountain{position:absolute;left:0;right:0;bottom:43%;height:27%;background:#815437;clip-path:polygon(0 100%,9% 60%,22% 78%,37% 25%,51% 67%,65% 18%,79% 58%,91% 35%,100% 55%,100% 100%);opacity:.9}
+.hud{position:absolute;z-index:20;top:0;left:0;right:0;padding:11px 12px;display:flex;justify-content:space-between;gap:6px;color:#fff}
+.badge{background:#4b3025df;border:2px solid #e4b96a;border-radius:14px;padding:7px 10px;font-weight:800;box-shadow:0 3px 10px #0005;font-size:14px}
+#world{position:absolute;inset:15% 0 16%;overflow:hidden}
+.lane{position:absolute;left:0;width:100%;height:13%;background:linear-gradient(#704a32,#85563a);border-top:3px solid #c79a5c;border-bottom:3px solid #4c3224}
+.lane.alt{background:linear-gradient(#79513a,#95623f)}
+.lane:after{content:"";position:absolute;left:0;right:0;top:48%;height:4px;background:#d3a56b66}
+.object{position:absolute;z-index:5;font-size:30px;filter:drop-shadow(0 4px 2px #0005);pointer-events:none}
+.star{position:absolute;z-index:6;font-size:27px;filter:drop-shadow(0 2px 4px #0006);pointer-events:none}
+#player{position:absolute;z-index:12;left:50%;bottom:8%;transform:translateX(-50%);font-size:43px;transition:left .12s,bottom .18s;filter:drop-shadow(0 5px 3px #0006)}
+.controls{position:absolute;z-index:30;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;direction:ltr}
+.btn{width:64px;height:54px;border-radius:18px;border:2px solid #e4b96a;background:#4b3025ee;color:#fff;font-size:25px;font-weight:bold;box-shadow:0 5px 12px #0006}
+.btn:active{transform:scale(.94)}
+.overlay{position:absolute;z-index:50;inset:0;display:flex;align-items:center;justify-content:center;background:#342117e8;padding:22px}
+.card{width:min(92%,420px);background:#f5dfb5;border:4px solid #8b5a36;border-radius:25px;padding:24px;text-align:center;box-shadow:0 15px 40px #0008}
 h1{margin:0 0 8px;color:#613c27;font-size:34px}
 p{color:#6d4b34;line-height:1.7}
-input{width:100%;padding:14px;border-radius:14px;border:2px solid #b58455;font-size:18px;text-align:center;margin:8px 0;background:#fffaf0}
-.start{width:100%;padding:15px;border:0;border-radius:15px;background:#70472d;color:white;font-size:20px;font-weight:800;margin-top:10px}
+input{width:100%;padding:14px;border-radius:14px;border:2px solid #b58455;font-size:18px;text-align:center;background:#fffaf0}
+.start{width:100%;padding:15px;border:0;border-radius:15px;background:#70472d;color:#fff;font-size:20px;font-weight:800;margin-top:10px}
 .hidden{display:none!important}
-.notice{position:absolute;z-index:40;top:44%;left:50%;transform:translate(-50%,-50%);background:#4c3023e8;color:#fff;padding:12px 18px;border-radius:15px;font-weight:800;opacity:0;transition:.25s;pointer-events:none}
+.notice{position:absolute;z-index:40;top:44%;left:50%;transform:translate(-50%,-50%);background:#4b3025ed;color:#fff;padding:12px 18px;border-radius:15px;font-weight:800;opacity:0;transition:.25s;pointer-events:none}
 .notice.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="game">
-  <div class="sky"></div><div class="sun"></div><div class="mountain"></div>
-  <div class="hud">
-    <div class="badge">⭐ <span id="score">0</span></div>
-    <div class="badge">المرحلة 1 · البداية</div>
-    <div class="badge">❤️ <span id="lives">3</span></div>
-  </div>
-  <div id="world">
-    <div class="lane" style="top:4%"></div>
-    <div class="lane" style="top:20%"></div>
-    <div class="lane" style="top:36%"></div>
-    <div class="lane" style="top:52%"></div>
-    <div class="lane" style="top:68%"></div>
-    <div class="lane" style="top:84%"></div>
-    <div id="objects"></div>
-    <div id="player">🧑🏻</div>
-  </div>
-  <div class="controls">
-    <button class="btn" id="left">◀</button>
-    <button class="btn" id="up">▲</button>
-    <button class="btn" id="right">▶</button>
-  </div>
-  <div id="notice" class="notice"></div>
-  <div id="start" class="overlay">
-    <div class="card">
-      <h1>تحدي كميت</h1>
-      <p>المرحلة الأولى: <b>البداية – مرات</b><br>اعبر المسارات الأفقية واجمع النجوم وتجنب العوائق.</p>
-      <input id="name" placeholder="اكتب اسمك" maxlength="18">
-      <button class="start" id="startBtn">ابدأ الرحلة</button>
-    </div>
-  </div>
+<div class="sky"></div><div class="sun"></div><div class="mountain"></div>
+<div class="hud">
+  <div class="badge">⭐ <span id="score">0</span></div>
+  <div class="badge">مرات · <span id="distance">0</span>م</div>
+  <div class="badge">❤️ <span id="lives">3</span></div>
+</div>
+<div id="world"><div id="lanes"></div><div id="objects"></div><div id="player">🧑🏻</div></div>
+<div class="controls">
+<button class="btn" id="left">◀</button><button class="btn" id="up">▲</button><button class="btn" id="right">▶</button>
+</div>
+<div id="notice" class="notice"></div>
+<div id="start" class="overlay"><div class="card">
+<h1>تحدي كميت</h1>
+<p>المرحلة الأولى: <b>البداية – مرات</b><br>اعبر المسارات. كلما وصلت للأعلى تظهر مسارات جديدة من الأعلى.</p>
+<input id="name" maxlength="18" placeholder="اكتب اسمك">
+<button class="start" id="startBtn">ابدأ الرحلة</button>
+</div></div>
 </div>
 <script>
 (function(){
-const player=document.getElementById('player'), world=document.getElementById('world');
-const objects=document.getElementById('objects'), start=document.getElementById('start');
-const scoreEl=document.getElementById('score'), livesEl=document.getElementById('lives'), notice=document.getElementById('notice');
-let row=5, col=1, score=0, lives=3, running=false, busy=false;
-const cols=[18,38,58,78];
+const world=document.getElementById('world'), lanes=document.getElementById('lanes'), objects=document.getElementById('objects');
+const player=document.getElementById('player'), start=document.getElementById('start');
+const scoreEl=document.getElementById('score'), distEl=document.getElementById('distance'), livesEl=document.getElementById('lives'), notice=document.getElementById('notice');
+let running=false,row=5,col=1,score=0,lives=3,distance=0;
+const rows=6, cols=[18,39,60,81], laneHeight=16;
+
+function msg(t){notice.textContent=t;notice.classList.add('show');setTimeout(()=>notice.classList.remove('show'),700)}
+function renderLanes(){
+ lanes.innerHTML='';
+ for(let i=0;i<rows;i++){
+   const lane=document.createElement('div'); lane.className='lane '+(i%2?'alt':'');
+   lane.style.top=(i*laneHeight)+'%'; lanes.appendChild(lane);
+ }
+}
 function setPlayer(){
-  player.style.left=cols[col]+'%';
-  player.style.bottom=(2+(5-row)*16)+'%';
+ player.style.left=cols[col]+'%';
+ player.style.bottom=(4+(rows-1-row)*laneHeight)+'%';
 }
-function msg(t){notice.textContent=t;notice.classList.add('show');setTimeout(()=>notice.classList.remove('show'),800)}
-function spawn(){
-  objects.innerHTML='';
-  const data=[
-    [0,'🪨',12,900],[0,'🌴',78,1400],[1,'🪵',65,1100],[1,'🪨',28,1700],
-    [2,'🐐',48,900],[2,'🪵',82,1500],[3,'🪨',18,1200],[3,'🌴',70,1000],
-    [4,'🪵',55,1300],[4,'🪨',30,1600]
-  ];
-  data.forEach(([r,e,x,d])=>{
-    const el=document.createElement('div'); el.className='obstacle'; el.textContent=e;
-    el.style.left=x+'%'; el.style.top=(4+r*16+3)+'%';
-    objects.appendChild(el);
-    if(['🪵','🐐'].includes(e)){
-      let dir=(r%2?1:-1), pos=x;
-      setInterval(()=>{ if(!running)return; pos+=dir*1.2; if(pos>92||pos<4)dir*=-1; el.style.left=pos+'%'; },80);
-    }
-  });
-  for(let i=0;i<8;i++){
-    const el=document.createElement('div');el.className='collect';el.textContent='⭐';
-    el.style.left=(10+Math.random()*80)+'%';el.style.top=(6+Math.floor(Math.random()*6)*16)+'%';
-    objects.appendChild(el);
-  }
+function spawnObjects(){
+ objects.innerHTML='';
+ for(let r=0;r<rows;r++){
+   const count=1+Math.floor(Math.random()*2);
+   for(let j=0;j<count;j++){
+     const el=document.createElement('div'); el.className='object';
+     const moving=Math.random()<.55;
+     el.textContent=['🪨','🌴','🪵','🏺','🐐'][Math.floor(Math.random()*5)];
+     let x=8+Math.random()*84; el.dataset.x=x; el.dataset.row=r;
+     el.style.left=x+'%'; el.style.top=(r*laneHeight+4)+'%';
+     objects.appendChild(el);
+     if(moving) el.dataset.speed=(Math.random()<.5?1:-1)*(0.35+Math.random()*.45);
+   }
+   if(Math.random()<.9){
+     const s=document.createElement('div'); s.className='star'; s.textContent='⭐';
+     s.style.left=(10+Math.random()*80)+'%'; s.style.top=(r*laneHeight+4+Math.random()*5)+'%';
+     s.dataset.row=r; objects.appendChild(s);
+   }
+ }
 }
-function startGame(){
-  if(running)return;
-  const n=document.getElementById('name').value.trim();
-  if(!n){msg('اكتب اسمك أولًا');return}
-  running=true; start.classList.add('hidden'); row=5;col=1;score=0;lives=3;scoreEl.textContent=score;livesEl.textContent=lives;setPlayer();spawn();msg('انطلق!');
+function moveObjects(){
+ [...objects.children].forEach(el=>{
+   if(el.classList.contains('object') && el.dataset.speed){
+     let x=parseFloat(el.dataset.x)+parseFloat(el.dataset.speed);
+     if(x>91||x<4) el.dataset.speed=(-parseFloat(el.dataset.speed));
+     el.dataset.x=x; el.style.left=x+'%';
+   }
+ });
+}
+function shiftWorld(){
+ // اللاعب يتحرك للأعلى، والعالم يتحرك لأسفل؛ المسارات القديمة تخرج وتدخل مسارات جديدة من الأعلى.
+ [...lanes.children].forEach(l=>{
+   let y=parseFloat(l.style.top)-laneHeight;
+   if(y< -laneHeight) y=(rows-1)*laneHeight;
+   l.style.top=y+'%';
+ });
+ [...objects.children].forEach(el=>{
+   let y=parseFloat(el.style.top)-laneHeight;
+   if(y< -laneHeight){ y=(rows-1)*laneHeight+4+Math.random()*5; el.dataset.row=rows-1; }
+   el.style.top=y+'%';
+ });
+}
+function advance(){
+ if(row>0){row--;score++;distance+=8;scoreEl.textContent=score;distEl.textContent=distance;setPlayer();return}
+ // وصلنا لأعلى: لا يرجع اللاعب للأسفل، بل تتحرك البيئة ويظهر مسار جديد من الأعلى.
+ shiftWorld();
+ row=1; // يبقى اللاعب قرب أعلى الشاشة ويكمل التقدم داخل العالم المتحرك
+ score+=5; distance+=12;
+ scoreEl.textContent=score;distEl.textContent=distance;
+ spawnObjects();
+ msg('مسار جديد ظهر!');
+ setPlayer();
 }
 function move(dx,dy){
- if(!running||busy)return;
+ if(!running)return;
  if(dx){col=Math.max(0,Math.min(3,col+dx));setPlayer();return}
- if(dy<0){
-   row--;
-   if(row<0){row=5;score+=10;scoreEl.textContent=score;msg('مسار جديد!');spawn()}
-   else {score+=1;scoreEl.textContent=score;setPlayer()}
- }
+ if(dy<0)advance();
+}
+function startGame(){
+ const n=document.getElementById('name').value.trim();
+ if(!n){msg('اكتب اسمك أولًا');return}
+ if(running)return;
+ running=true;start.classList.add('hidden');row=5;col=1;score=0;lives=3;distance=0;
+ scoreEl.textContent=0;livesEl.textContent=3;renderLanes();spawnObjects();setPlayer();msg('انطلق!');
 }
 document.getElementById('startBtn').addEventListener('click',startGame);
 document.getElementById('startBtn').addEventListener('touchend',e=>{e.preventDefault();startGame()},{passive:false});
 document.getElementById('left').addEventListener('pointerdown',()=>move(-1,0));
 document.getElementById('right').addEventListener('pointerdown',()=>move(1,0));
 document.getElementById('up').addEventListener('pointerdown',()=>move(0,-1));
-document.addEventListener('keydown',e=>{
- if(e.key==='ArrowLeft')move(-1,0);
- if(e.key==='ArrowRight')move(1,0);
- if(e.key==='ArrowUp'||e.key===' ')move(0,-1);
-});
-setPlayer();
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')move(-1,0);if(e.key==='ArrowRight')move(1,0);if(e.key==='ArrowUp'||e.key===' ')move(0,-1)});
+setInterval(()=>{if(running)moveObjects()},80);
+renderLanes();setPlayer();
 })();
 </script>
 </body>
