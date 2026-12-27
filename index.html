@@ -62,6 +62,118 @@ input{width:100%;height:52px;border:2px solid #cda56d;border-radius:15px;padding
 .choice.active{background:#d7b06f;color:#fff;border-color:#9d7041}
 .startbtn{width:100%;height:54px;border:0;border-radius:17px;background:#795236;color:#fff;font-size:20px;font-weight:bold}
 #message{position:absolute;z-index:70;left:50%;top:44%;transform:translate(-50%,-50%);background:rgba(58,39,25,.88);color:#fff;padding:14px 20px;border-radius:16px;font-weight:bold;display:none;white-space:nowrap}
+
+/* ===== KAMEET POLISHED GRAPHICS ===== */
+:root{
+  --wood1:#d7a66c;
+  --wood2:#bc8750;
+  --wood3:#7d4d2d;
+  --wood4:#4f2f20;
+  --gold:#f5c451;
+  --cream:#fff2d2;
+  --shadow:rgba(50,28,15,.34);
+}
+body{
+  background:
+    radial-gradient(circle at 50% 18%,rgba(255,232,180,.26),transparent 34%),
+    linear-gradient(180deg,#e3b87e 0%,#c8955d 58%,#a97142 100%);
+  font-family:"Noto Kufi Arabic","Cairo",system-ui,sans-serif;
+}
+#game{
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.055) 0 2px,transparent 2px 76px),
+    linear-gradient(180deg,#dcb078,#bf8952);
+  box-shadow:inset 0 0 80px rgba(83,48,23,.22);
+}
+#world{
+  background:
+    linear-gradient(180deg,rgba(255,243,210,.10),rgba(89,48,24,.08)),
+    repeating-linear-gradient(90deg,rgba(255,245,216,.055) 0 3px,transparent 3px 78px);
+}
+.lane{
+  background:
+    linear-gradient(180deg,rgba(255,224,171,.10),transparent 30%,rgba(80,44,24,.06)),
+    repeating-linear-gradient(90deg,transparent 0 72px,rgba(255,237,194,.07) 72px 75px);
+  border-top:5px solid #6c432a;
+  border-bottom:3px solid #8e5c37;
+  box-shadow:0 4px 0 rgba(67,38,21,.20),inset 0 1px 0 rgba(255,242,207,.28);
+}
+.lane:after{
+  background:linear-gradient(90deg,transparent,rgba(255,241,207,.04),transparent);
+}
+#hud{
+  direction:rtl;
+}
+#hud .box{
+  background:linear-gradient(180deg,#755035,#57351f);
+  border:2px solid rgba(255,229,177,.45);
+  box-shadow:0 5px 0 rgba(58,31,17,.30),inset 0 1px 0 rgba(255,245,211,.25);
+  color:#fff7e6;
+  text-shadow:0 2px 2px rgba(38,19,8,.55);
+}
+.ctrl{
+  background:linear-gradient(180deg,#795331,#54321f);
+  border:2px solid rgba(255,225,176,.28);
+  box-shadow:0 7px 0 #3e2517,inset 0 1px 0 rgba(255,246,220,.20);
+  color:#fff;
+  border-radius:22px;
+}
+.ctrl:active{
+  transform:translateY(5px);
+  box-shadow:0 2px 0 #3e2517;
+}
+#player{
+  filter:drop-shadow(0 7px 5px rgba(48,26,14,.35));
+  transform-origin:center bottom;
+}
+
+/* polished sprite-like objects */
+.rock{
+  background:radial-gradient(circle at 35% 25%,#aaa08d 0 12%,#786b5a 48%,#5c5145 100%);
+  border:3px solid #625647;
+  border-radius:55% 45% 48% 52%;
+  box-shadow:inset 5px 4px 0 rgba(255,245,219,.18),0 4px 4px var(--shadow);
+}
+.pot{
+  background:linear-gradient(180deg,#c4663f,#93452d);
+  border:4px solid #733823;
+  border-radius:10px 10px 16px 16px;
+  box-shadow:inset 0 3px 0 rgba(255,224,190,.16),0 4px 4px var(--shadow);
+}
+.wood{
+  background:linear-gradient(180deg,#895b3b,#5d3826);
+  border:4px solid #4d2d1e;
+  border-radius:11px;
+  box-shadow:inset 0 3px 0 rgba(255,226,181,.18),0 5px 4px var(--shadow);
+}
+.palm{
+  background:linear-gradient(90deg,#73472b,#9a6337);
+  border-radius:8px;
+  box-shadow:0 5px 5px rgba(45,25,12,.25);
+}
+.palm:before{
+  content:"";
+  position:absolute;
+  width:78px;height:48px;
+  left:-30px;top:-31px;
+  background:
+    radial-gradient(ellipse at 15% 70%,#4e7b35 0 43%,transparent 45%),
+    radial-gradient(ellipse at 50% 45%,#5d8a3b 0 46%,transparent 48%),
+    radial-gradient(ellipse at 84% 65%,#476e31 0 43%,transparent 45%);
+  filter:drop-shadow(0 4px 2px rgba(42,64,28,.20));
+}
+.goat{
+  filter:drop-shadow(0 5px 3px rgba(54,29,14,.30));
+  text-shadow:0 1px 1px rgba(0,0,0,.15);
+}
+.star{
+  filter:drop-shadow(0 0 5px rgba(255,208,65,.85));
+  text-shadow:0 2px 3px rgba(122,67,11,.45);
+}
+.lane.move-right .goat,.lane.move-left .goat{
+  animation-duration:var(--lane-speed);
+}
+
 </style>
 </head>
 <body>
@@ -107,7 +219,7 @@ input{width:100%;height:52px;border:2px solid #cda56d;border-radius:15px;padding
   <div id="hud">
     <div class="badge">⭐ <span id="score">0</span></div>
     <div class="badge">المسار <span id="distance">1</span></div>
-    <div class="badge">❤️❤️❤️</div>
+    <div class="badge">❤️ ❤️ ❤️</div>
   </div>
   <div id="controls">
     <button class="ctrl" data-dir="left">←</button>
