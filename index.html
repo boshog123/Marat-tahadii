@@ -17,6 +17,23 @@ body{touch-action:none}
 #mountain:after{right:5%;border-width:0 180px 125px 0;border-color:transparent #79533e transparent transparent;transform:skewX(12deg)}
 .lane{position:absolute;left:0;width:100%;height:86px;border-top:5px solid rgba(93,58,34,.55);border-bottom:5px solid rgba(93,58,34,.4);background:linear-gradient(#c49a66,#b88755);overflow:hidden}
 .lane:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 55px,rgba(255,235,180,.08) 55px 58px)}
+.lane.move-right .rock,.lane.move-right .palm,.lane.move-right .pot,.lane.move-right .wood,.lane.move-right .goat,.lane.move-right .star{
+  animation:laneRight var(--lane-speed) linear infinite;
+}
+.lane.move-left .rock,.lane.move-left .palm,.lane.move-left .pot,.lane.move-left .wood,.lane.move-left .goat,.lane.move-left .star{
+  animation:laneLeft var(--lane-speed) linear infinite;
+}
+.lane.move-right .rock:nth-child(2),.lane.move-right .palm:nth-child(2),.lane.move-right .pot:nth-child(2),.lane.move-right .wood:nth-child(2),.lane.move-right .goat:nth-child(2),.lane.move-right .star:nth-child(2){animation-delay:-2s}
+.lane.move-left .rock:nth-child(2),.lane.move-left .palm:nth-child(2),.lane.move-left .pot:nth-child(2),.lane.move-left .wood:nth-child(2),.lane.move-left .goat:nth-child(2),.lane.move-left .star:nth-child(2){animation-delay:-2.7s}
+@keyframes laneRight{
+  0%{transform:translateX(-12vw)}
+  100%{transform:translateX(115vw)}
+}
+@keyframes laneLeft{
+  0%{transform:translateX(115vw)}
+  100%{transform:translateX(-12vw)}
+}
+
 .rock,.palm,.pot,.wood,.goat,.star{position:absolute;z-index:4;user-select:none}
 .rock{width:34px;height:23px;background:#80664f;border-radius:55% 45% 40% 35%;box-shadow:inset 7px 4px 0 #a48668}
 .palm{width:14px;height:48px;background:#795233;border-radius:8px;bottom:8px}
@@ -145,9 +162,11 @@ function worldY(id){
 
 function makeLane(id){
   const el=document.createElement('div');
-  el.className='lane';
+  el.className='lane '+(id%2===0?'move-right':'move-left');
   el.dataset.id=id;
+  el.dataset.direction=(id%2===0?'right':'left');
   el.style.top=(worldY(id)-cameraY)+'px';
+  el.style.setProperty('--lane-speed', (4.6 + (id%3)*0.7) + 's');
 
   const count=1+Math.floor(Math.random()*3);
   for(let i=0;i<count;i++){
