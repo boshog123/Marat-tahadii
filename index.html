@@ -12,14 +12,96 @@
 <section id="scores" class="s"><div class="bg"></div><div class="card"><h2 class="title">🏆 أعلى النتائج</h2><div id="all" class="list"></div><button class="btn" onclick="show('home')">الرئيسية</button></div></section>
 <script>
 const L=["البداية","غدير كميت (الجفرة)","بئر الوليدي","البلدة التاريخية","سوق المجلس","برحة الشريقي","ساحة العلم","متحف الحفصية الزراعي","الممر التاريخي التراثي","ديوانية آل دعيج","قصر آل دايل","قمة كميت"];
-let name="",i=0,score=0,lane=1,jump=false,tm;
-function $(x){return document.getElementById(x)}function show(x){document.querySelectorAll(".s").forEach(e=>e.classList.remove("on"));$(x).classList.add("on")}
-function nameScreen(){show("name");$("inp").focus()}function start(){name=$("inp").value.trim();if(!name)return;localStorage.kameetName=name;i=0;score=0;showMap()}
-function showMap(){show("map");$("who").textContent=name;$("stages").innerHTML=L.map((x,n)=>`<div class="stage ${n==i?"current":""}" onclick="${n==i?"play()":""}"><div class="num">${n==11?"🏆":n+1}</div><div class="txt"><b>${x}</b><small> المرحلة ${n+1}</small></div></div>`).join("")}
-function play(){show("game");$("stage").textContent=L[i];$("pts").textContent=score;lane=1;setLane();clearTimeout(tm);tm=setTimeout(stageDone,3500)}
-function setLane(){$("pl").style.left=[22,50,78][lane]+"%"}function move(d){lane=Math.max(0,Math.min(2,lane+d));setLane()}function doJump(){if(jump)return;jump=true;$("pl").style.bottom="31%";setTimeout(()=>{$("pl").style.bottom="12%";jump=false},500)}
-function stageDone(){score+=100;i++;if(i>=L.length){finish()}else showMap()}
-function finish(){let final=score+Math.floor(Math.random()*51);let a=get();a.push({name,score:final});a.sort((x,y)=>y.score-x.score);a=a.slice(0,100);localStorage.kameetScores=JSON.stringify(a);$("rn").textContent="أحسنت يا "+name;$("rs").textContent=final+" نقطة";let r=a.findIndex(x=>x.name==name&&x.score==final)+1;$("rr").textContent="ترتيبك: "+r;$("mini").innerHTML=a.slice(0,5).map((x,n)=>`<div class="row"><span>${n+1}. ${x.name}</span><b>${x.score}</b></div>`).join("");show("result")}
-function get(){try{return JSON.parse(localStorage.kameetScores||"[]")}catch(e){return[]}}function scores(){let a=get();$("all").innerHTML=a.length?a.slice(0,20).map((x,n)=>`<div class="row"><span>${n+1}. ${x.name}</span><b>${x.score}</b></div>`).join(""):"<div class=row>لا توجد نتائج حتى الآن</div>";show("scores")}
-let sx=0,sy=0,box=$("play");box.addEventListener("touchstart",e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});box.addEventListener("touchend",e=>{let t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy<0)doJump()},{passive:true});document.addEventListener("keydown",e=>{if(!$("game").classList.contains("on"))return;if(e.key=="ArrowLeft")move(-1);if(e.key=="ArrowRight")move(1);if(e.key=="ArrowUp"||e.key==" ")doJump()});
+let playerName="",stageIndex=0,score=0,lane=1,jumping=false,stageTimer=null;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".s").forEach(e=>e.classList.remove("on"));const el=$(id);if(el)el.classList.add("on")}
+function nameScreen(){show("name");setTimeout(()=>$("inp").focus(),100)}
+function start(){
+  const v=$("inp").value.trim();
+  if(!v){$("inp").focus();return}
+  playerName=v;
+  localStorage.setItem("kameetName",v);
+  stageIndex=0;score=0;
+  renderMap();
+}
+function renderMap(){
+  show("map");
+  $("who").textContent="👤 "+playerName;
+  const container=$("stages");
+  container.innerHTML="";
+  L.forEach((title,n)=>{
+    const el=document.createElement("div");
+    el.className="stage"+(n===stageIndex?" current":"");
+    el.innerHTML='<div class="num">'+(n===L.length-1?"🏆":n+1)+'</div><div class="txt"><b>'+title+'</b><small> المرحلة '+(n+1)+'</small></div>';
+    if(n===stageIndex) el.addEventListener("click",beginStage);
+    container.appendChild(el);
+  });
+}
+function beginStage(){
+  show("game");
+  $("stage").textContent=L[stageIndex];
+  $("pts").textContent=score;
+  lane=1;setLane();
+  clearTimeout(stageTimer);
+  stageTimer=setTimeout(completeStage,3500);
+}
+function completeStage(){
+  score+=100;
+  stageIndex++;
+  if(stageIndex>=L.length){finishGame();return}
+  renderMap();
+}
+function setLane(){$("pl").style.left=[22,50,78][lane]+"%"}
+function moveLane(d){lane=Math.max(0,Math.min(2,lane+d));setLane()}
+function jump(){
+  if(jumping)return;
+  jumping=true;$("pl").style.bottom="31%";
+  setTimeout(()=>{$("pl").style.bottom="12%";jumping=false},500);
+}
+function getScores(){
+  try{return JSON.parse(localStorage.getItem("kameetScores")||"[]")}catch(e){return[]}
+}
+function saveScore(){
+  const arr=getScores();
+  arr.push({name:playerName,score:score});
+  arr.sort((a,b)=>b.score-a.score);
+  localStorage.setItem("kameetScores",JSON.stringify(arr.slice(0,100)));
+  return arr;
+}
+function finishGame(){
+  clearTimeout(stageTimer);
+  const arr=saveScore();
+  const rank=arr.findIndex(x=>x.name===playerName && x.score===score)+1;
+  $("rn").textContent="أحسنت يا "+playerName;
+  $("rs").textContent=score+" نقطة";
+  $("rr").textContent="ترتيبك: "+rank;
+  $("mini").innerHTML=arr.slice(0,5).map((x,n)=>'<div class="row"><span>'+(n+1)+'. '+x.name+'</span><b>'+x.score+'</b></div>').join("");
+  show("result");
+}
+function scores(){
+  const arr=getScores();
+  $("all").innerHTML=arr.length?arr.slice(0,20).map((x,n)=>'<div class="row"><span>'+(n+1)+'. '+x.name+'</span><b>'+x.score+'</b></div>').join(""):'<div class="row">لا توجد نتائج حتى الآن</div>';
+  show("scores");
+}
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
+let sx=0,sy=0;
+const playArea=$("play");
+playArea.addEventListener("touchstart",e=>{const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+playArea.addEventListener("touchend",e=>{
+  const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;
+  if(Math.abs(dx)>Math.abs(dy))moveLane(dx>0?1:-1);else if(dy<0)jump();
+},{passive:true});
+playArea.addEventListener("mousedown",e=>{sx=e.clientX;sy=e.clientY});
+playArea.addEventListener("mouseup",e=>{
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;
+  if(Math.abs(dx)>Math.abs(dy))moveLane(dx>0?1:-1);else if(dy<0)jump();
+});
+document.addEventListener("keydown",e=>{
+  if(!$("game").classList.contains("on"))return;
+  if(e.key==="ArrowLeft")moveLane(-1);
+  if(e.key==="ArrowRight")moveLane(1);
+  if(e.key==="ArrowUp"||e.key===" ")jump();
+});
 </script></body></html>
