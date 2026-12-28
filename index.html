@@ -498,7 +498,7 @@ const overlayTitle=document.getElementById('overlayTitle'), overlayText=document
 let gender=localStorage.getItem('kameetGender')||'male';
 nameEl.value=localStorage.getItem('kameetName')||'';
 function setGender(g){gender=g;male.classList.toggle('selected',g==='male');female.classList.toggle('selected',g==='female');localStorage.setItem('kameetGender',g)}
-setGender(gender); male.onclick=()=>setGender('male'); female.onclick=()=>setGender('female');
+setGender(gender); player.classList.toggle('female',gender==='female'); male.onclick=()=>setGender('male'); female.onclick=()=>setGender('female');
 nameEl.oninput=()=>localStorage.setItem('kameetName',nameEl.value);
 function msg(t){tip.textContent=t;tip.classList.add('show');clearTimeout(msg.t);msg.t=setTimeout(()=>tip.classList.remove('show'),1600)}
 
@@ -515,7 +515,8 @@ let highScore=parseInt(localStorage.getItem('kameetHighScore')||'0',10)||0;
 highEl.textContent=highScore;
 
 function laneY(index){
-  let y=innerHeight-360;
+  const GAME_Y_OFFSET=40;
+  let y=innerHeight-360+GAME_Y_OFFSET;
   for(let i=0;i<index;i++) y-=lanes[i]?.rest?restHeight:laneHeight;
   return y;
 }
@@ -590,7 +591,7 @@ function ensureLanes(){
 function updateHigh(){ currentEl.textContent=String(movingPassed); if(movingPassed>highScore){highScore=movingPassed;localStorage.setItem('kameetHighScore',String(highScore));highEl.textContent=highScore;} }
 function render(){
   lanes.forEach(l=>l.e.style.top=(laneY(l.id)+camera)+'px');
-  if(laneIndex<0) player.style.top=(innerHeight-225)+'px';
+  if(laneIndex<0) player.style.top=(innerHeight-225+40)+'px';
   else {
     const l=lanes.find(a=>a.id===laneIndex); const lh=l?.e?.offsetHeight||laneHeight; const ph=player.offsetHeight||112;
     const lt=laneY(laneIndex)+camera; player.style.top=(lt+(lh-ph)/2)+'px';
@@ -658,7 +659,14 @@ function handlePlayerTap(ev){
   if(Math.abs(pt.clientY-cy)<=48&&Math.abs(pt.clientX-cx)<=r.width/2+48){if(pt.clientX>cx+12)move('right');else if(pt.clientX<cx-12)move('left');else move('up')}
 }
 game.addEventListener('pointerdown',handlePlayerTap,{passive:true});
-document.getElementById('start').onclick=()=>{localStorage.setItem('kameetName',nameEl.value.trim());home.style.display='none';game.classList.add('active');buildWorld()};
+document.getElementById('start').onclick=()=>{
+  localStorage.setItem('kameetName',nameEl.value.trim());
+  localStorage.setItem('kameetGender',gender);
+  player.classList.toggle('female',gender==='female');
+  home.style.display='none';
+  game.classList.add('active');
+  buildWorld();
+};
 document.getElementById('back').onclick=()=>{running=false;busy=true;cancelAnimationFrame(animId);game.classList.remove('active');home.style.display='block';overlay.classList.remove('show')};
 function audio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}
 function tone(freq,dur,type='sine',vol=.045){try{audio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
