@@ -569,8 +569,14 @@ function render(){
   if(laneIndex<0){
     player.style.top=(innerHeight-215)+'px';
   }else{
+    // تثبيت الشخصية داخل منتصف المسار الحالي بالضبط، بدل الاعتماد
+    // على منتصف الشاشة فقط. بهذا تبقى قدما الشخصية داخل حدود المسار
+    // حتى أثناء أول انتقال وأثناء تحريك الكاميرا.
+    const currentLane=lanes.find(a=>a.id===laneIndex);
+    const laneVisualHeight=currentLane?.e?.offsetHeight||laneHeight;
     const playerHeight=player.offsetHeight||155;
-    player.style.top=((innerHeight-playerHeight)/2)+'px';
+    const laneTop=laneY(laneIndex)+camera;
+    player.style.top=(laneTop+(laneVisualHeight-playerHeight)/2)+'px';
   }
   player.style.left=(x*100)+'%';
   dEl.textContent=Math.min(50,movingPassed);
