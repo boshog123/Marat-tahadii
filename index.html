@@ -760,4 +760,57 @@ function tone(freq,dur,type='sine',vol=.045){try{audio();const o=audioCtx.create
 function playMoveSound(){try{audio();const now=audioCtx.currentTime;[0,.11].forEach(delay=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=82;g.gain.setValueAtTime(.001,now+delay);g.gain.exponentialRampToValueAtTime(.05,now+delay+.01);g.gain.exponentialRampToValueAtTime(.001,now+delay+.09);o.connect(g);g.connect(audioCtx.destination);o.start(now+delay);o.stop(now+delay+.1)})}catch(e){}}
 function playDeathSound(){tone(170,.18,'sawtooth',.07);setTimeout(()=>tone(95,.28,'sawtooth',.05),90)}
 window.addEventListener('resize',render);
-<!-- Kameet approved obstacle image lanes v1 --></script></body></html>
+<!-- Kameet approved obstacle image lanes v1 --></script>
+<style id="kameet-rest-sign-v49">
+/* v49: لوحة ضيافة مصممة كلوحة خشبية مستقلة والكتابة داخلها */
+.lane.rest .restCard{display:block!important;position:absolute!important;inset:0!important;z-index:20!important;pointer-events:none!important;}
+.lane.rest .restSign{
+  position:absolute!important;
+  right:1.5%!important; top:3px!important;
+  width:34%!important; height:78px!important;
+  box-sizing:border-box!important;
+  display:flex!important; flex-direction:column!important;
+  align-items:center!important; justify-content:center!important;
+  padding:5px 8px 5px 18px!important;
+  max-width:none!important; min-width:0!important;
+  color:#fff3d2!important; text-align:center!important; line-height:1!important;
+  background:
+    linear-gradient(180deg,rgba(139,82,38,.98),rgba(91,47,23,.98))!important;
+  border:3px solid #d7a44d!important;
+  border-radius:7px!important;
+  box-shadow:inset 0 0 0 2px rgba(255,215,125,.22), inset 0 5px 0 rgba(255,227,170,.10), 0 4px 0 rgba(53,30,17,.65)!important;
+  clip-path:polygon(10% 0,100% 0,100% 100%,10% 100%,10% 70%,0 50%,10% 30%)!important;
+}
+.lane.rest .restSign:before{
+  content:""!important; position:absolute!important; inset:5px 5px 5px 12%!important;
+  border:1px solid rgba(246,198,105,.55)!important; border-radius:4px!important;
+  pointer-events:none!important;
+}
+.lane.rest .restTitle{
+  position:relative!important; z-index:2!important;
+  margin:0!important; padding:0!important;
+  font-size:18px!important; font-weight:900!important; line-height:1!important;
+  color:#fff4d5!important;
+  text-shadow:0 2px 3px #351b0e!important;
+}
+.lane.rest .restFamily{
+  position:relative!important; z-index:2!important;
+  display:flex!important; align-items:center!important; justify-content:center!important;
+  width:88%!important; height:29px!important;
+  box-sizing:border-box!important;
+  margin:5px 0 0!important; padding:2px 7px!important;
+  white-space:nowrap!important; overflow:hidden!important; text-overflow:clip!important;
+  font-size:12px!important; font-weight:900!important; line-height:1!important;
+  color:#5b351e!important;
+  background:linear-gradient(180deg,#ffe8a8,#e6bd68)!important;
+  border:2px solid #b47a2d!important; border-radius:6px!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.45), 0 1px 0 rgba(68,38,19,.55)!important;
+  text-shadow:none!important;
+}
+@media(max-width:700px){
+  .lane.rest .restSign{width:36%!important;height:78px!important;right:1%!important;padding-left:15px!important;}
+  .lane.rest .restTitle{font-size:17px!important;}
+  .lane.rest .restFamily{font-size:11px!important;width:90%!important;}
+}
+</style>
+</body></html>
