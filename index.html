@@ -13,6 +13,10 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 #female{left:15.3%} #male{right:15.3%}
 .gender.selected{background:linear-gradient(#ffd65c,#e7a20d);color:#3b2414;box-shadow:0 0 20px #ffd34d99,0 5px 0 #6b3d13,0 0 0 2px #fff0a8 inset}
 .gender.selected::after{content:'✓';position:absolute;top:-15px;right:-7px;width:38px;height:38px;border-radius:50%;background:#ffd23f;color:#57300e;border:3px solid #fff1a8;display:grid;place-items:center;font-size:24px;box-shadow:0 3px 8px #0005}
+/* v45: إزالة مربعات الشخصيات المرسومة داخل صورة الخلفية؛ الأزرار تُنشأ بالكود فقط */
+.gender-bg-clear{position:absolute;z-index:2;top:64.8%;height:10.4%;width:34%;border-radius:30px;background:rgba(61,31,15,.96);box-shadow:inset 0 0 12px rgba(0,0,0,.18)}
+#genderBgFemale{left:14.5%} #genderBgMale{right:14.5%}
+
 #start{left:15.3%;top:76.8%;width:69.4%;height:8.7%;border:0;border-radius:45px;background:transparent;z-index:6}
 #board{left:25%;top:87.0%;width:50%;height:5.5%;border:0;background:transparent;border-radius:30px;z-index:6}
 #tip{position:absolute;z-index:20;left:50%;bottom:2%;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#3c2418dd;color:#ffe7b1;font-size:13px;display:none}
@@ -421,6 +425,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 </head><body>
 <section id="home">
 <input id="name" class="overlay" maxlength="20" autocomplete="name" placeholder="أدخل اسمك هنا" aria-label="اسمك">
+<div id="genderBgFemale" class="gender-bg-clear" aria-hidden="true"></div>
+<div id="genderBgMale" class="gender-bg-clear" aria-hidden="true"></div>
 <button id="female" class="gender overlay" aria-label="امرأة">امرأة</button>
 <button id="male" class="gender overlay selected" aria-label="رجل">رجل</button>
 <button id="start" class="overlay" aria-label="ابدأ"></button>
