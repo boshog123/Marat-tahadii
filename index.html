@@ -785,9 +785,40 @@ function animatePlayerMove(m){
   player.classList.remove('running-up','running-left','running-right'); void player.offsetWidth;
   player.classList.add('running-'+m); clearTimeout(animatePlayerMove.timer); animatePlayerMove.timer=setTimeout(()=>player.classList.remove('running-up','running-left','running-right'),380);
 }
+function obstacleSafeX(nextX){
+  const l=currentLane();
+  if(!l?.obstacle) return Math.max(.07,Math.min(.93,nextX));
+
+  const pr=player.getBoundingClientRect();
+  const playerHalf=((pr.width||50)/innerWidth)*0.38;
+  const variant=Number(l.e.dataset.obstacleVariant);
+
+  // أثناء وجود اللاعب داخل مسار العوائق، لا نسمح بالحركة الأفقية إلى منطقة العائق.
+  // في التصميم ذي الممرين: اللاعب يبقى في الممر الذي دخل منه ولا يستطيع عبور العائق إلى الوسط.
+  if(variant===1){
+    const leftMax=.31-playerHalf;
+    const rightMin=.69+playerHalf;
+    const inLeft=x<=leftMax;
+    const inRight=x>=rightMin;
+
+    if(inLeft) return Math.max(.07,Math.min(leftMax,nextX));
+    if(inRight) return Math.max(rightMin,Math.min(.93,nextX));
+
+    // حماية إضافية إذا أصبحت قيمة x داخل منطقة العائق لأي سبب.
+    return nextX < .5 ? Math.max(.07,leftMax) : Math.min(.93,rightMin);
+  }
+
+  const gapLeft=parseFloat(l.e.dataset.gapLeft);
+  const gapRight=parseFloat(l.e.dataset.gapRight);
+  if(!Number.isFinite(gapLeft)||!Number.isFinite(gapRight)) return Math.max(.07,Math.min(.93,nextX));
+  return Math.max(gapLeft+playerHalf,Math.min(gapRight-playerHalf,nextX));
+}
 function move(m){
   if(!running||busy)return; animatePlayerMove(m);
-  if(m==='left')x=Math.max(.07,x-.11); if(m==='right')x=Math.min(.93,x+.11); if(m==='up')advance(); render();
+  if(m==='left')x=obstacleSafeX(x-.11);
+  if(m==='right')x=obstacleSafeX(x+.11);
+  if(m==='up')advance();
+  render();
 }
 document.querySelectorAll('.ctrl').forEach(b=>b.onclick=()=>move(b.dataset.m));
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
