@@ -563,16 +563,8 @@ function render(){
   if(laneIndex<0){
     player.style.top=(innerHeight-215)+'px';
   }else{
-    // ضع الشخصية في منتصف المسار الفعلي، وليس على الحد الفاصل بين مسارين.
-    const currentLane=lanes.find(a=>a.id===laneIndex);
-    if(currentLane){
-      const laneTop=laneY(laneIndex)+camera;
-      const laneVisualHeight=currentLane.e.offsetHeight||laneHeight;
-      const playerHeight=player.offsetHeight||155;
-      player.style.top=(laneTop + (laneVisualHeight-playerHeight)/2)+'px';
-    }else{
-      player.style.top=(laneY(laneIndex)+camera-38)+'px';
-    }
+    const playerHeight=player.offsetHeight||155;
+    player.style.top=((innerHeight-playerHeight)/2)+'px';
   }
   player.style.left=(x*100)+'%';
   dEl.textContent=Math.min(50,movingPassed);
@@ -618,11 +610,15 @@ function ensureLanes(){
   while(lanes.filter(a=>a.id>laneIndex).length<visibleNeed) addNextLane();
 }
 function animateCamera(){
-  // Keep the player visually near the lower part of the screen while the world scrolls upward.
-  const from=camera, to=camera+78;
+  // تحريك الشاشة بسرعة أعلى مع إبقاء المسار الحالي في منتصف الشاشة.
+  const currentLane=lanes.find(a=>a.id===laneIndex);
+  if(!currentLane) return;
+  const laneVisualHeight=currentLane.e.offsetHeight||laneHeight;
+  const target=(innerHeight-laneVisualHeight)/2 - laneY(laneIndex);
+  const from=camera, to=target;
   const t0=performance.now();
   function f(now){
-    const t=Math.min(1,(now-t0)/190), e=t*t*(3-2*t);
+    const t=Math.min(1,(now-t0)/125), e=t*t*(3-2*t);
     camera=from+(to-from)*e; render();
     if(t<1) requestAnimationFrame(f);
   }
