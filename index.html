@@ -457,7 +457,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 .spriteObj.truckSprite{width:86px!important;height:74px!important}
 .spriteObj.pairSprite{width:76px!important;height:88px!important}
 @media(max-width:700px){#hud{right:22px!important;top:14px!important}.ctrl{height:64px!important}}
-</style></head><body>
+</style><style id="kameet-direction-score-v50">#hud .highHud small{display:block!important;font-size:16px!important;line-height:1.15!important;font-weight:900!important;white-space:nowrap!important}#hud .highHud small b{font-size:18px!important;margin-inline-start:4px!important}.spriteObj.dir-right{animation-name:walkBobRight!important}.spriteObj.dir-left{animation-name:walkBobLeft!important}.spriteObj:not(.walk):not(.womanSprite).dir-right{transform:none!important}.spriteObj:not(.walk):not(.womanSprite).dir-left{transform:scaleX(-1)!important}@keyframes walkBobRight{from{transform:translateY(1px) rotate(-.7deg)}to{transform:translateY(-1px) rotate(.7deg)}}@keyframes walkBobLeft{from{transform:translateY(1px) rotate(-.7deg) scaleX(-1)}to{transform:translateY(-1px) rotate(.7deg) scaleX(-1)}}</style></head><body>
 <section id="home">
 <input id="name" class="overlay" maxlength="20" autocomplete="name" placeholder="أدخل اسمك هنا" aria-label="اسمك">
 <div id="genderBgFemale" class="gender-bg-clear" aria-hidden="true"></div>
@@ -471,7 +471,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 <section id="game">
 <div id="world"></div>
 <div id="player"><img id="playerImg" alt="الشخصية"></div>
-<div id="hud"><div class="h highHud"><span id="high">0</span><small>الأعلى</small></div></div>
+<div id="hud"><div class="h highHud"><span id="currentScore">0</span><small>الأعلى <b id="high">0</b></small></div></div>
 <button id="back" aria-label="العودة">‹ الرئيسية</button>
 <div id="controls"><button class="ctrl" data-m="left">←</button><button class="ctrl" data-m="up">↑</button><button class="ctrl" data-m="right">→</button></div>
 <div id="gameOverlay" class="gameOverlay">
@@ -487,7 +487,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 const home=document.getElementById('home'), game=document.getElementById('game'), nameEl=document.getElementById('name');
 const female=document.getElementById('female'), male=document.getElementById('male'), tip=document.getElementById('tip');
 const world=document.getElementById('world'), player=document.getElementById('player'), playerImg=document.getElementById('playerImg');
-const highEl=document.getElementById('high');
+const currentEl=document.getElementById('currentScore'); const highEl=document.getElementById('high');
 const overlay=document.getElementById('gameOverlay'), overlayIcon=document.getElementById('overlayIcon');
 const overlayTitle=document.getElementById('overlayTitle'), overlayText=document.getElementById('overlayText'), overlayAction=document.getElementById('overlayAction');
 let gender=localStorage.getItem('kameetGender')||'male';
@@ -576,16 +576,14 @@ function appendNextLane(){
   makeMovingLane(lastId+1,movingCount+1);
 }
 function buildWorld(){
-  cancelAnimationFrame(animId); world.innerHTML=''; lanes=[]; movingPassed=0; laneIndex=-1; x=.5; camera=0; running=true; busy=false;
+  cancelAnimationFrame(animId); world.innerHTML=''; lanes=[]; movingPassed=0; laneIndex=-1; x=.5; camera=0; running=true; busy=false; currentEl.textContent='0';
   for(let i=0;i<14;i++) appendNextLane();
   render(); startLoop();
 }
 function ensureLanes(){
   while(lanes.filter(l=>l.id>laneIndex).length<12) appendNextLane();
 }
-function updateHigh(){
-  if(movingPassed>highScore){highScore=movingPassed;localStorage.setItem('kameetHighScore',String(highScore));highEl.textContent=highScore;}
-}
+function updateHigh(){ currentEl.textContent=String(movingPassed); if(movingPassed>highScore){highScore=movingPassed;localStorage.setItem('kameetHighScore',String(highScore));highEl.textContent=highScore;} }
 function render(){
   lanes.forEach(l=>l.e.style.top=(laneY(l.id)+camera)+'px');
   if(laneIndex<0) player.style.top=(innerHeight-225)+'px';
