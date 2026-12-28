@@ -217,6 +217,85 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 }
 .ctrl:active{transform:translateY(3px);filter:brightness(1.12)}
 </style>
+
+<style id="visual-polish-only">
+/* VISUAL ONLY — no layout/gameplay logic changed */
+#game{background:linear-gradient(180deg,#c58f5b 0%,#b57a4d 48%,#9b6942 100%);}
+#world{background:linear-gradient(180deg,rgba(255,238,193,.18),transparent 28%,rgba(74,43,24,.10) 100%);}
+.lane{background:
+ linear-gradient(180deg,rgba(255,235,183,.42),rgba(255,255,255,.04) 18%,rgba(93,60,35,.08) 100%),
+ repeating-linear-gradient(0deg,rgba(116,77,44,.055) 0 2px,rgba(255,246,214,.035) 2px 7px),
+ linear-gradient(180deg,#d9bd86,#a9b47d);
+ border-top:4px solid #68452d;border-bottom:3px solid #795032;
+ box-shadow:inset 0 5px 0 rgba(255,245,211,.28),inset 0 -7px 12px rgba(71,45,27,.14);
+}
+.lane:not(.rest)::after{content:'';position:absolute;inset:8px 0;pointer-events:none;opacity:.35;background:radial-gradient(ellipse at 18% 30%,rgba(255,255,255,.22),transparent 18%),radial-gradient(ellipse at 78% 70%,rgba(82,55,34,.12),transparent 22%);}
+.rest{background:
+ linear-gradient(180deg,rgba(255,222,167,.18),rgba(54,31,18,.14)),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 8px,rgba(0,0,0,.025) 8px 16px),
+ linear-gradient(180deg,#806043,#5e402d);
+ box-shadow:inset 0 5px 0 rgba(255,228,177,.18),inset 0 -9px 18px rgba(28,17,11,.22);
+}
+.lane.rest:before{font-size:18px;text-shadow:0 3px 5px #2a170d,0 0 8px rgba(255,232,186,.16);letter-spacing:.2px;}
+.obj.rock{background:radial-gradient(ellipse at 27% 20%,#f1e1c4 0 7%,#c9b28f 24%,#8c7558 55%,#554638 82%);box-shadow:inset -9px -7px 0 rgba(54,43,32,.42),inset 5px 5px 8px rgba(255,255,255,.28),0 8px 7px rgba(49,31,20,.18);}
+.obj.wood{background:repeating-linear-gradient(90deg,#4d2c1c 0 10px,#70452b 10px 18px,#98643b 18px 25px);border-color:#3b2418;box-shadow:inset 0 3px 0 rgba(255,220,164,.22),0 7px 6px rgba(44,27,18,.28);}
+.obj.pottery{background:linear-gradient(90deg,#60301f,#b96d43 45%,#7c3e28 70%,#542a1c);box-shadow:inset 4px 0 7px rgba(255,208,154,.2),inset -5px 0 7px rgba(45,18,10,.28),0 5px 5px rgba(50,28,18,.22);}
+.obj.cart{background:linear-gradient(180deg,#9a673a,#633a22);box-shadow:inset 0 4px 0 rgba(255,217,157,.18),0 7px 6px rgba(43,26,17,.25);}
+.obj.wall{background:repeating-linear-gradient(0deg,#9a6a43 0 10px,#aa784c 10px 19px);box-shadow:inset 0 3px 0 rgba(255,223,173,.18),inset 0 -5px 8px rgba(70,38,22,.25),0 6px 7px rgba(50,29,18,.2);}
+.obj.mud{background:radial-gradient(circle at 30% 25%,#d9ad78,#a87547 48%,#77492f 82%);box-shadow:inset -7px -7px 0 rgba(83,49,31,.3),inset 5px 4px 9px rgba(255,220,170,.22),0 7px 6px rgba(56,32,20,.22);}
+.water{background:
+ repeating-linear-gradient(0deg,rgba(255,255,255,.17) 0 3px,transparent 3px 13px),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 22px,transparent 22px 48px),
+ linear-gradient(180deg,#4f9eaa,#64b5bb 45%,#3e8797);
+ opacity:1;box-shadow:inset 0 8px 0 rgba(255,239,197,.18),inset 0 -8px 0 rgba(36,81,91,.22);
+}
+.water-bridge{background:
+ repeating-linear-gradient(90deg,#4a291b 0 11px,#82502e 11px 20px,#ad7442 20px 27px);
+ border-color:#392218;box-shadow:0 8px 0 rgba(41,25,16,.5),0 0 0 2px rgba(238,191,105,.55),inset 0 0 0 3px rgba(221,168,91,.55),inset 0 7px 0 rgba(255,224,166,.18);
+}
+.water-bridge:after{font-size:16px;text-shadow:0 2px 3px #24140d,0 0 5px rgba(255,235,185,.25);}
+#player{filter:drop-shadow(0 9px 7px rgba(25,15,9,.48)) drop-shadow(0 0 2px rgba(255,235,190,.18));}
+#hud .h{background:linear-gradient(180deg,rgba(91,57,34,.96),rgba(61,36,23,.96));border-color:#e2b968;box-shadow:0 6px 14px rgba(38,22,13,.25),inset 0 1px 0 rgba(255,236,188,.22);text-shadow:0 2px 3px #2a170d;}
+#controls .ctrl{background:linear-gradient(180deg,#795032 0%,#4b2b1a 100%);border:2px solid #e2b968;box-shadow:0 7px 0 #352014,0 10px 18px rgba(38,21,12,.22),inset 0 2px 0 rgba(255,231,178,.2);text-shadow:0 2px 3px #2a170d;}
+#controls .ctrl:active{box-shadow:0 3px 0 #352014,0 6px 10px rgba(38,21,12,.18),inset 0 2px 0 rgba(255,231,178,.14);}
+#back{background:linear-gradient(180deg,#795032,#4b2b1a)!important;border-color:#e2b968!important;box-shadow:0 6px 12px rgba(38,21,12,.24),inset 0 2px 0 rgba(255,231,178,.18)!important;}
+
+/* حركة ركض واقعية للشخصية مع الحفاظ على الصورة الواقعية نفسها */
+#player #playerImg{
+  transform-origin:50% 92%;
+  will-change:transform;
+}
+#player.running-up #playerImg{
+  animation: kameetRunUp .34s ease-out both;
+}
+#player.running-left #playerImg{
+  animation: kameetRunLeft .30s ease-out both;
+}
+#player.running-right #playerImg{
+  animation: kameetRunRight .30s ease-out both;
+}
+@keyframes kameetRunUp{
+  0%{transform:translateY(5px) scale(.97) rotate(0deg)}
+  22%{transform:translateY(-5px) scale(1.015) rotate(-2deg)}
+  48%{transform:translateY(2px) scale(.985) rotate(2deg)}
+  72%{transform:translateY(-3px) scale(1.01) rotate(-1.2deg)}
+  100%{transform:translateY(0) scale(1) rotate(0)}
+}
+@keyframes kameetRunLeft{
+  0%{transform:translate(5px,4px) rotate(2deg) scale(.98)}
+  25%{transform:translate(-4px,-3px) rotate(-5deg) scale(1.01)}
+  50%{transform:translate(-7px,2px) rotate(-2deg) scale(.99)}
+  75%{transform:translate(-3px,-2px) rotate(-4deg) scale(1.01)}
+  100%{transform:translate(0,0) rotate(0) scale(1)}
+}
+@keyframes kameetRunRight{
+  0%{transform:translate(-5px,4px) rotate(-2deg) scale(.98)}
+  25%{transform:translate(4px,-3px) rotate(5deg) scale(1.01)}
+  50%{transform:translate(7px,2px) rotate(2deg) scale(.99)}
+  75%{transform:translate(3px,-2px) rotate(4deg) scale(1.01)}
+  100%{transform:translate(0,0) rotate(0) scale(1)}
+}
+</style>
 </head><body>
 <section id="home">
 <input id="name" class="overlay" maxlength="20" autocomplete="name" placeholder="أدخل اسمك هنا" aria-label="اسمك">
@@ -508,8 +587,21 @@ function stageComplete(){
   };
   overlay.classList.add('show');
 }
+function animatePlayerMove(m){
+  player.classList.remove('running-up','running-left','running-right');
+  // إعادة تشغيل الحركة في كل ضغطة حتى تظهر كل خطوة ركض بوضوح.
+  void player.offsetWidth;
+  if(m==='up') player.classList.add('running-up');
+  if(m==='left') player.classList.add('running-left');
+  if(m==='right') player.classList.add('running-right');
+  clearTimeout(animatePlayerMove.timer);
+  animatePlayerMove.timer=setTimeout(()=>{
+    player.classList.remove('running-up','running-left','running-right');
+  },380);
+}
 function move(m){
   if(!running||busy) return;
+  animatePlayerMove(m);
   if(m==='left') x=Math.max(.08,x-.11);
   if(m==='right') x=Math.min(.92,x+.11);
   if(m==='up') advance();
@@ -557,7 +649,34 @@ function audio(){
 function tone(freq,dur,type='sine',vol=.045){
   try{audio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}
 }
-function playMoveSound(){tone(520,.055,'triangle',.035)}
+function playMoveSound(){
+  // صوت خطوات ركض قصير بدل النغمة الإلكترونية القديمة.
+  try{
+    audio();
+    const now=audioCtx.currentTime;
+    const step=(delay,pan)=>{
+      const dur=.10, sr=audioCtx.sampleRate, n=Math.floor(sr*dur);
+      const buf=audioCtx.createBuffer(1,n,sr), data=buf.getChannelData(0);
+      for(let i=0;i<n;i++){
+        const t=i/n;
+        data[i]=(Math.random()*2-1)*Math.pow(1-t,3);
+      }
+      const src=audioCtx.createBufferSource();
+      const filter=audioCtx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value=1100;
+      const gain=audioCtx.createGain();
+      gain.gain.setValueAtTime(.001,now+delay);
+      gain.gain.exponentialRampToValueAtTime(.075,now+delay+.012);
+      gain.gain.exponentialRampToValueAtTime(.001,now+delay+dur);
+      src.buffer=buf; src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      src.start(now+delay); src.stop(now+delay+dur);
+      const o=audioCtx.createOscillator(), og=audioCtx.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(105,now+delay); o.frequency.exponentialRampToValueAtTime(65,now+delay+.08);
+      og.gain.setValueAtTime(.001,now+delay); og.gain.exponentialRampToValueAtTime(.045,now+delay+.01); og.gain.exponentialRampToValueAtTime(.001,now+delay+.09);
+      o.connect(og); og.connect(audioCtx.destination); o.start(now+delay); o.stop(now+delay+.1);
+    };
+    step(0,0); step(.11,0);
+  }catch(e){}
+}
 function playDeathSound(){tone(170,.18,'sawtooth',.07);setTimeout(()=>tone(95,.28,'sawtooth',.05),90)}
 function playCompleteSound(){tone(523,.12,'triangle',.055);setTimeout(()=>tone(659,.12,'triangle',.055),120);setTimeout(()=>tone(784,.22,'triangle',.06),240)}
 window.addEventListener('resize',render);
