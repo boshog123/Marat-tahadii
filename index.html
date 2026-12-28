@@ -266,18 +266,29 @@ function animateCamera(){
   requestAnimationFrame(f);
 }
 function hitTest(){
+  // اللاعب في بداية المرحلة يكون خارج جميع المسارات، لذلك لا يمكن أن يصطدم
+  // بأي عائق قبل دخوله المسار الأول.
+  if(laneIndex < 0) return false;
+
+  const currentLane=lanes.find(l=>l.id===laneIndex);
+  if(!currentLane || currentLane.rest) return false;
+
   const py=laneY(laneIndex)+camera;
   const px=x*innerWidth;
-  for(const l of lanes){
-    if(l.rest) continue;
-    const ly=laneY(l.id)+camera;
-    if(Math.abs(ly-py)>42) continue;
-    for(const o of l.objects){
-      const ox=(parseFloat(o.dataset.x)/100)*innerWidth;
-      const w=o.getBoundingClientRect().width||60;
-      const dx=Math.abs(px-(ox+w/2));
-      if(dx < Math.max(24,w*.42) && Math.abs(ly-py)<45) return true;
-    }
+
+  // الاصطدام يحسب فقط مع عوائق المسار الذي يقف عليه اللاعب،
+  // وليس مع المسارات المجاورة.
+  for(const o of currentLane.objects){
+    const ox=(parseFloat(o.dataset.x)/100)*innerWidth;
+    const w=o.getBoundingClientRect().width||60;
+    const h=o.getBoundingClientRect().height||50;
+    const playerW=player.getBoundingClientRect().width||44;
+    const playerH=player.getBoundingClientRect().height||58;
+    const dx=Math.abs(px-(ox+w/2));
+    const dy=Math.abs(py-(laneY(laneIndex)+camera));
+
+    // هامش اصطدام محافظ: يجب أن تتداخل حدود اللاعب والعائق فعلياً.
+    if(dx < (w+playerW)*0.38 && dy < (h+playerH)*0.22) return true;
   }
   return false;
 }
