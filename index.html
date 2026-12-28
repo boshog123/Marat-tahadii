@@ -394,7 +394,7 @@ function laneY(index){let y=innerHeight-340;for(let i=0;i<index;i++) y-=lanes[i]
 function createRestLane(i){
   const e=document.createElement('div'); e.className='lane rest'; e.dataset.index=i; e.style.top=laneY(i)+'px';
   const card=document.createElement('div'); card.className='restCard'; card.innerHTML='<div class="restHouse"><div class="restDoor"></div><div class="restCoffee">☕</div><div class="restDates">🌴</div></div><div class="restTitle">مسار الراحة</div><div class="restHint">غير محسوب</div>';
-  e.appendChild(card); world.appendChild(e); lanes.push({id:i,rest:true,obstacle:false,objects:[]});
+  e.appendChild(card); world.appendChild(e); lanes.push({id:i,e,rest:true,obstacle:false,objects:[]});
 }
 function createObstacleLane(i){
   const e=document.createElement('div'); e.className='lane obstacle'; e.dataset.index=i; e.style.top=laneY(i)+'px';
@@ -408,7 +408,7 @@ function createObstacleLane(i){
   }else{
     const w=document.createElement('div');w.className='staticObstacle obstacleWall';w.style.left='25%';w.style.width='50%';w.style.bottom='5px';e.appendChild(w);blocked.push([.22,.78]);
   }
-  world.appendChild(e); lanes.push({id:i,rest:false,obstacle:true,objects:[],blocked});
+  world.appendChild(e); lanes.push({id:i,e,rest:false,obstacle:true,objects:[],blocked});
 }
 function makeLane(i, type='moving'){
   if(type==='rest'){createRestLane(i);return;}
@@ -428,7 +428,7 @@ function makeLane(i, type='moving'){
     const o=document.createElement('img');o.draggable=false;o.className='spriteObj '+(kind==='bike'?'bikeSprite':'walk')+(kind==='woman'?' womanSprite':'');o.src=ASSET[kind];
     const size=74;o.style.width=size+'px';o.style.height=size+'px';o.style.objectFit='contain';o.style.top=((82-size)/2)+'px';o.dataset.x=direction>0?-15:115;o.dataset.dir=direction;o.dataset.speed=speed;o.style.left=o.dataset.x+'%';o.style.transform=direction>0?'scaleX(1)':'scaleX(-1)';e.appendChild(o);objects.push(o);
   }
-  world.appendChild(e);lanes.push({id:i,rest:false,obstacle:false,objects,direction});
+  world.appendChild(e);lanes.push({id:i,e,rest:false,obstacle:false,objects,direction});
 }
 function render(){
   lanes.forEach(a=>a.e.style.top=(laneY(a.id)+camera)+'px');
