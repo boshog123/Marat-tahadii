@@ -484,8 +484,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 .obstacle-rocks{height:58px;background:transparent}
 .rockpiece{position:absolute;bottom:0;border-radius:55% 48% 40% 42%;background:radial-gradient(circle at 30% 20%,#e4d4b9 0 12%,#9b8163 42%,#574838 82%);box-shadow:inset -7px -5px 0 #493b30}
 .obstacle-gap-label{position:absolute;z-index:10;bottom:6px;color:#fff0c8;font-size:12px;font-weight:900;text-shadow:0 2px 3px #3b2418;opacity:.9}
-.lane.rest .restCard{display:none!important}
-.lane.rest:after{content:'';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff3d2;font-size:18px;font-weight:900;text-shadow:0 2px 3px #2d170d;background:rgba(56,31,17,.10)}
+.lane.rest .restCard{display:flex!important;position:absolute;inset:0;align-items:center;justify-content:center;padding:0;z-index:5;pointer-events:none;}
+.restSign{min-width:180px;max-width:78%;padding:6px 18px 8px!important;line-height:1.08;}
+.restTitle{font-size:19px;font-weight:900;line-height:1.05;}
+.restFamily{margin-top:4px;font-size:14px;font-weight:900;line-height:1.05;white-space:nowrap;}
+.lane.rest:after{display:none!important;content:none!important}
 .spriteObj{width:74px!important;height:74px!important;object-fit:contain!important;object-position:center bottom!important}
 .spriteObj.bikeSprite{width:82px!important;height:70px!important}
 .spriteObj.truckSprite{width:122px!important;height:74px!important}
@@ -627,9 +630,20 @@ function makeObstacleLane(i,variant){
   const e=document.createElement('div'); e.className='lane'; e.dataset.index=i; e.style.top=laneY(i)+'px';
   addObstacle(e,variant); world.appendChild(e); lanes.push({id:i,e,rest:false,obstacle:true,objects:[],movingNumber:0});
 }
+const REST_FAMILIES=[
+  'آل دايل','السليم','الدعيج','الموسى','المغيري','المسلم','المنصور','الجبري','الشبيكي','الفهيد',
+  'المحطب','المجيول','الضويحي','المجلي','العريني','السبيعي','العمر','الروضان','العدوان','المدلج',
+  'السويري','المرشد','العقل','العواد','الهويمل'
+];
 function makeRestLane(i){
   const e=document.createElement('div'); e.className='lane rest'; e.dataset.index=i; e.style.top=laneY(i)+'px';
-  world.appendChild(e); lanes.push({id:i,e,rest:true,obstacle:false,objects:[]});
+  const restNumber=lanes.filter(l=>l.rest).length;
+  const family=REST_FAMILIES[restNumber%REST_FAMILIES.length];
+  const card=document.createElement('div');
+  card.className='restCard';
+  card.innerHTML=`<div class="restSign"><div class="restTitle">ضيافة</div><div class="restFamily">عائلة ${family}</div></div>`;
+  e.appendChild(card);
+  world.appendChild(e); lanes.push({id:i,e,rest:true,obstacle:false,objects:[],restNumber,family});
 }
 function appendNextLane(){
   const lastLane=lanes.length?lanes[lanes.length-1]:null;
