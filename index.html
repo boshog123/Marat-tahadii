@@ -50,7 +50,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 .obj.wall{width:94px;height:46px;background:repeating-linear-gradient(0deg,#a76d3f 0 10px,#c18a54 10px 12px),repeating-linear-gradient(90deg,transparent 0 28px,#86552f 28px 31px);border:2px solid #694326}
 .obj.branch{width:90px;height:18px;border-radius:12px;background:#5d3822;transform:rotate(-8deg)}
 .obj.branch:before{content:'🌿';position:absolute;left:15px;top:-21px;font-size:29px}
-.obj.water{width:100%;height:100%;left:0!important;top:0!important;background:repeating-linear-gradient(0deg,#4d9ca6 0 7px,#72c2c2 7px 11px);opacity:.95}
+.obj.water{width:100%;height:100%;left:0!important;top:0!important;background:repeating-linear-gradient(0deg,#4d9ca6 0 7px,#72c2c2 7px 11px);opacity:.95;pointer-events:none}.water-bridge{position:absolute;left:36%;top:8px;width:28%;height:62px;z-index:3;pointer-events:none;background:repeating-linear-gradient(90deg,#6b4329 0 18px,#9a6941 18px 24px);border:4px solid #5a3925;border-top:5px solid #d4a95d;border-bottom:5px solid #d4a95d;border-radius:8px;box-shadow:0 4px 0 rgba(45,29,20,.35),inset 0 0 0 2px #b57b48}.water-bridge:after{content:'ممر';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#f6d58b;font-size:13px;font-weight:900;text-shadow:0 2px 2px #3c2417}
 .obj.mud{width:74px;height:40px;border-radius:45%;background:radial-gradient(circle at 30% 30%,#c99a67,#8a5b39 70%);box-shadow:inset 0 -6px 0 #70462e}
 .obj.desertPlant{width:28px;height:48px;border-left:8px solid #58703b;border-right:7px solid #4d6535;border-radius:50%}
 .obj.desertPlant:before{content:'';position:absolute;width:34px;height:9px;background:#5b713d;top:9px;left:-13px;border-radius:50%}
@@ -186,15 +186,27 @@ function makeLane(i, isRest=false){
   const speed=35+stageIndex*5+(i%3)*9;
   const count=stageIndex<4?1:stageIndex<8?2:2;
   const objects=[];
-  for(let j=0;j<count;j++){
-    const o=document.createElement('div');
-    o.className='obj hitbox '+objectClass(type,i+j+stageIndex);
-    o.style.top=(14+j*31)+'px';
-    o.style.left=(j*42-10)+'%';
-    o.dataset.x=parseFloat(o.style.left);
-    o.dataset.dir=direction*(j%2?-.72:1);
-    o.dataset.speed=speed*(j%2?.78:1);
-    e.appendChild(o); objects.push(o);
+  const waterLane = objectClass(type,i+stageIndex)==='water';
+  if(waterLane){
+    const water=document.createElement('div');
+    water.className='obj water';
+    e.appendChild(water);
+    const bridge=document.createElement('div');
+    bridge.className='water-bridge';
+    bridge.setAttribute('aria-label','جسر عبور');
+    e.appendChild(bridge);
+    // الماء مجرد خلفية هنا؛ الجسر هو طريق العبور ولا توجد له منطقة اصطدام.
+  } else {
+    for(let j=0;j<count;j++){
+      const o=document.createElement('div');
+      o.className='obj hitbox '+objectClass(type,i+j+stageIndex);
+      o.style.top=(14+j*31)+'px';
+      o.style.left=(j*42-10)+'%';
+      o.dataset.x=parseFloat(o.style.left);
+      o.dataset.dir=direction*(j%2?-.72:1);
+      o.dataset.speed=speed*(j%2?.78:1);
+      e.appendChild(o); objects.push(o);
+    }
   }
   e.style.background=themeStyle(type);
   world.appendChild(e);
@@ -284,6 +296,19 @@ function hitTest(){
 
   const py=laneY(laneIndex)+camera;
   const px=x*innerWidth;
+
+  // مسار النهر: الماء عائق، والممر الصغير فقط هو منطقة العبور الآمنة.
+  if(currentLane.e.querySelector('.obj.water')){
+    const bridge=currentLane.e.querySelector('.water-bridge');
+    if(bridge){
+      const br=bridge.getBoundingClientRect();
+      const playerW=player.getBoundingClientRect().width||44;
+      const playerCenter=px;
+      const safeLeft=br.left-playerW*0.25;
+      const safeRight=br.right+playerW*0.25;
+      if(playerCenter<safeLeft || playerCenter>safeRight) return true;
+    }
+  }
 
   // الاصطدام يحسب فقط مع عوائق المسار الذي يقف عليه اللاعب،
   // وليس مع المسارات المجاورة.
