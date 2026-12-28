@@ -19,6 +19,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 
 #start{left:15.3%;top:76.8%;width:69.4%;height:8.7%;border:0;border-radius:45px;background:transparent;z-index:6}
 #board{left:25%;top:87.0%;width:50%;height:5.5%;border:0;background:transparent;border-radius:30px;z-index:6}
+
+#boardModal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(45,25,12,.72);padding:20px;box-sizing:border-box}
+#boardModal.show{display:flex}
+.boardCard{width:min(88vw,420px);background:linear-gradient(180deg,#70431f,#3b2114);border:4px solid #d8ad63;border-radius:24px;box-shadow:0 12px 35px #0008;padding:26px 22px;text-align:center;color:#fff3d0;box-sizing:border-box}
+.boardCard h2{margin:0 0 18px;font-size:30px;color:#ffd77d}
+.boardScore{font-size:64px;font-weight:800;line-height:1;margin:8px 0 6px;color:#fff}
+.boardName{font-size:20px;margin-bottom:22px;color:#ffe8b0}
+.boardClose{border:2px solid #d8ad63;background:#5b321b;color:#fff3d0;border-radius:14px;padding:10px 28px;font-size:18px;font-weight:700}
 #tip{position:absolute;z-index:20;left:50%;bottom:2%;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#3c2418dd;color:#ffe7b1;font-size:13px;display:none}
 #tip.show{display:block}
 #game{position:fixed;inset:0;display:none;background:linear-gradient(#d8ac71,#b87842);overflow:hidden}
@@ -546,6 +554,15 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 <button id="board" class="overlay" aria-label="لوحة الشرف"></button>
 <div id="tip"></div>
 </section>
+<div id="boardModal" aria-hidden="true">
+  <div class="boardCard" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+    <h2 id="boardTitle">🏆 لوحة الشرف</h2>
+    <div class="boardScore" id="boardScore">0</div>
+    <div class="boardName" id="boardName">أعلى نتيجة</div>
+    <button class="boardClose" id="boardClose">إغلاق</button>
+  </div>
+</div>
+
 <section id="game" class="starting">
 <div id="startScene" aria-hidden="true"></div>
 <div id="world"></div>
@@ -709,7 +726,7 @@ function buildWorld(){
 function ensureLanes(){
   while(lanes.filter(l=>l.id>laneIndex).length<12) appendNextLane();
 }
-function updateHigh(){ currentEl.textContent=String(movingPassed); if(movingPassed>highScore){highScore=movingPassed;localStorage.setItem('kameetHighScore',String(highScore));highEl.textContent=highScore;} }
+function updateHigh(){ currentEl.textContent=String(movingPassed); if(movingPassed>highScore){highScore=movingPassed;localStorage.setItem('kameetHighScore',String(highScore));localStorage.setItem('kameetHighScoreName',nameEl.value.trim()||'لاعب');highEl.textContent=highScore;} }
 function render(){
   lanes.forEach(l=>l.e.style.top=(laneY(l.id)+camera)+'px');
   if(laneIndex<0) player.style.top=(innerHeight-225+40)+'px';
@@ -829,6 +846,24 @@ function handlePlayerTap(ev){
   if(Math.abs(pt.clientY-cy)<=48&&Math.abs(pt.clientX-cx)<=r.width/2+48){if(pt.clientX>cx+12)move('right');else if(pt.clientX<cx-12)move('left');else move('up')}
 }
 game.addEventListener('pointerdown',handlePlayerTap,{passive:true});
+
+const boardModal=document.getElementById('boardModal');
+const boardScore=document.getElementById('boardScore');
+const boardName=document.getElementById('boardName');
+const boardClose=document.getElementById('boardClose');
+function openBoard(){
+  const score=parseInt(localStorage.getItem('kameetHighScore')||'0',10)||0;
+  const savedName=(localStorage.getItem('kameetHighScoreName')||localStorage.getItem('kameetName')||'لاعب').trim()||'لاعب';
+  boardScore.textContent=String(score);
+  boardName.textContent='صاحب أعلى نتيجة: '+savedName;
+  boardModal.classList.add('show');
+  boardModal.setAttribute('aria-hidden','false');
+}
+function closeBoard(){boardModal.classList.remove('show');boardModal.setAttribute('aria-hidden','true')}
+document.getElementById('board').onclick=openBoard;
+boardClose.onclick=closeBoard;
+boardModal.addEventListener('click',e=>{if(e.target===boardModal)closeBoard()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBoard()});
 document.getElementById('start').onclick=()=>{
   localStorage.setItem('kameetName',nameEl.value.trim());
   localStorage.setItem('kameetGender',gender);
