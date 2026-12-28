@@ -602,13 +602,20 @@ function render(){
 function currentLane(){return lanes.find(l=>l.id===laneIndex)}
 function obstacleBlocked(l){
   if(!l?.obstacle) return false;
-  // Keep the open route around the static obstacle. Each pattern leaves a clear gap.
-  if((l.e.querySelector('.obstacle-house'))) return Math.abs(x-.5)<.23;
-  if(l.e.querySelector('.obstacle-rocks')){
-    const right=l.e.querySelector('[style*="right"]');
-    return right ? x>.78 : x<.22;
-  }
-  return Math.abs(x-.5)<.29;
+
+  // Treat the visible rock/building/wall area as a real horizontal obstacle.
+  // The player cannot advance through the rocks; only the open side of the lane is allowed.
+  const pr=player.getBoundingClientRect();
+  const px=x*innerWidth;
+  const playerHalf=(pr.width||50)*0.38;
+
+  const piece=l.e.querySelector('.obstacle-piece');
+  if(!piece) return false;
+  const r=piece.getBoundingClientRect();
+
+  const left=r.left-playerHalf;
+  const right=r.right+playerHalf;
+  return px>=left && px<=right;
 }
 function advance(){
   if(!running||busy) return;
