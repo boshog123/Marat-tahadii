@@ -531,9 +531,6 @@ function makeLane(i, isRest=false){
   e.dataset.index=i; e.style.top=laneY(i)+'px';
   if(isRest){
     const card=document.createElement('div'); card.className='restCard';
-    const sign=document.createElement('div'); sign.className='restSign';
-    sign.textContent=STAGES[stageIndex].name;
-    card.appendChild(sign);
     const label=document.createElement('div'); label.className='restLabel';
     const restNames=['غدير ترحيبي','بئر الوليدي','البلدة التاريخية','سوق المجلس','برحة الشريقي','ساحة العلم','متحف الحفصية','الممر التاريخي','ديوانية آل دعيج','قصر آل دايل','طريق قمة كميت','قمة كميت'];
     label.textContent=restNames[stageIndex]||'استراحة تراثية';
