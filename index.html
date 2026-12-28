@@ -533,7 +533,6 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
   opacity: 1 !important;
 }
 </style>
-<style id="kameet-v55-remove-rest-person">/* v55: إزالة الشخص الزائد من مسار الراحة فقط */ .lane.rest .spriteObj{display:none!important;} </style>
 </head><body>
 <section id="home">
 <input id="name" class="overlay" maxlength="20" autocomplete="name" placeholder="أدخل اسمك هنا" aria-label="اسمك">
@@ -711,10 +710,15 @@ function ensureLanes(){
 function updateHigh(){ currentEl.textContent=String(movingPassed); if(movingPassed>highScore){highScore=movingPassed;localStorage.setItem('kameetHighScore',String(highScore));highEl.textContent=highScore;} }
 function render(){
   lanes.forEach(l=>l.e.style.top=(laneY(l.id)+camera)+'px');
-  if(laneIndex<0) player.style.top=(innerHeight-225+40)+'px';
+  if(laneIndex<0) {
+    player.style.visibility='visible';
+    player.style.top=(innerHeight-225+40)+'px';
+  }
   else {
     const l=lanes.find(a=>a.id===laneIndex); const lh=l?.e?.offsetHeight||laneHeight; const ph=player.offsetHeight||112;
     const lt=laneY(laneIndex)+camera; player.style.top=(lt+(lh-ph)/2)+'px';
+    // لا تظهر شخصية اللاعب فوق صورة مسار الراحة؛ الشخصية تعود للظهور تلقائيًا عند دخول أي مسار عادي أو مسار عوائق.
+    player.style.visibility = l?.rest ? 'hidden' : 'visible';
   }
   player.style.left=(x*100)+'%';
   updateHigh();
