@@ -617,9 +617,9 @@ const OBSTACLE_IMAGES=[
 ];
 // Each image is a fixed obstacle lane. gap is the safe horizontal passage (0..1).
 const OBSTACLE_GAPS=[
-  {left:.48,right:.84}, // house left + rocks right
-  {left:.74,right:.93}, // wall in the middle + side buildings
-  {left:.42,right:.64}  // house left + rocks right
+  {left:.44,right:.88}, // house left + rocks right — wider passage
+  {left:.72,right:.96}, // wall in the middle — wider right passage
+  {left:.38,right:.68}  // house left + rocks right — wider passage
 ];
 function addObstacle(e,variant){
   e.classList.add('obstacle');
@@ -722,17 +722,25 @@ function currentLane(){return lanes.find(l=>l.id===laneIndex)}
 function obstacleBlocked(l){
   if(!l?.obstacle) return false;
 
-  // The supplied obstacle image is the complete lane.
-  // The character can pass only through the visible open gap.
+  const pr=player.getBoundingClientRect();
+  const playerHalf=((pr.width||50)/innerWidth)*0.38;
+  const px=x;
+
+  // Variant 1 has two side passages around the central obstacle.
+  // Both passages are intentionally wider so the character can pass comfortably.
+  const variant=Number(l.e.dataset.obstacleVariant);
+  if(variant===1){
+    const leftPassageMax=.31;
+    const rightPassageMin=.69;
+    const fitsLeft=(px+playerHalf)<=leftPassageMax;
+    const fitsRight=(px-playerHalf)>=rightPassageMin;
+    return !(fitsLeft||fitsRight);
+  }
+
+  // Other obstacle layouts use one widened visible passage.
   const gapLeft=parseFloat(l.e.dataset.gapLeft);
   const gapRight=parseFloat(l.e.dataset.gapRight);
   if(!Number.isFinite(gapLeft)||!Number.isFinite(gapRight)) return false;
-
-  const pr=player.getBoundingClientRect();
-  const playerHalf=((pr.width||50)/innerWidth)*0.42;
-  const px=x;
-
-  // Keep the whole character inside the opening.
   return (px-playerHalf)<gapLeft || (px+playerHalf)>gapRight;
 }
 function advance(){
