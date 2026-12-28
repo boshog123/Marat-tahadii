@@ -205,7 +205,16 @@ function render(){
   if(laneIndex<0){
     player.style.top=(innerHeight-215)+'px';
   }else{
-    player.style.top=(laneY(laneIndex)+camera-38)+'px';
+    // ضع الشخصية في منتصف المسار الفعلي، وليس على الحد الفاصل بين مسارين.
+    const currentLane=lanes.find(a=>a.id===laneIndex);
+    if(currentLane){
+      const laneTop=laneY(laneIndex)+camera;
+      const laneVisualHeight=currentLane.e.offsetHeight||laneHeight;
+      const playerHeight=player.offsetHeight||155;
+      player.style.top=(laneTop + (laneVisualHeight-playerHeight)/2)+'px';
+    }else{
+      player.style.top=(laneY(laneIndex)+camera-38)+'px';
+    }
   }
   player.style.left=(x*100)+'%';
   dEl.textContent=Math.min(50,movingPassed);
