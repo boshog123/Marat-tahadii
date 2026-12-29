@@ -892,6 +892,8 @@ function openLeaderboard(){ renderLeaderboard(); leaderboardModal.classList.add(
 function closeLeaderboard(){ leaderboardModal.classList.remove('show'); leaderboardModal.setAttribute('aria-hidden','true'); }
 
 function buildWorld(){
+  home.style.display='none';
+  game.classList.add('active');
   runStartTime=performance.now();
   restLaneCountV53=0;
   game.classList.remove('started'); game.classList.add('starting');
@@ -985,18 +987,22 @@ function replayFromGameOver(){
   game.classList.remove('started');
   buildWorld();
 }
-// v67: تثبيت وظائف زري شاشة الموت بشكل صريح حتى لا تتبدل الوظائف بين الزرين.
-overlayHome.onclick=(e)=>{ if(e){e.preventDefault();e.stopPropagation();} goToHomeFromGameOver(); };
-overlayAction.onclick=(e)=>{ if(e){e.preventDefault();e.stopPropagation();} replayFromGameOver(); };
+// v68: ربط زري شاشة الموت مرة واحدة وبمعرّفات ثابتة.
+// الرئيسية = الشاشة الرئيسية، إعادة اللعب = بدء محاولة جديدة.
+overlayHome.addEventListener('click',function(e){
+  e.preventDefault(); e.stopPropagation();
+  goToHomeFromGameOver();
+}, true);
+overlayAction.addEventListener('click',function(e){
+  e.preventDefault(); e.stopPropagation();
+  replayFromGameOver();
+}, true);
 function die(){
   if(!running||busy)return; running=false;busy=true;cancelAnimationFrame(animId);playDeathSound();
   saveLeaderboardRecord();
   overlayScore.textContent=(Number(movingPassed)||0).toLocaleString('en-US');
   overlayTitle.textContent='انتهت اللعبة';
   overlayAction.innerHTML='↻ <span>إعادة اللعب</span>';
-  // v67: إعادة ربط الزرين عند كل موت لضمان ثبات الوظائف.
-  overlayHome.onclick=(e)=>{ if(e){e.preventDefault();e.stopPropagation();} goToHomeFromGameOver(); };
-  overlayAction.onclick=(e)=>{ if(e){e.preventDefault();e.stopPropagation();} replayFromGameOver(); };
   overlay.classList.add('show');
 }
 function animatePlayerMove(m){
@@ -1065,4 +1071,5 @@ function playDeathSound(){tone(170,.18,'sawtooth',.07);setTimeout(()=>tone(95,.2
 window.addEventListener('resize',render);
 <!-- Kameet approved obstacle image lanes v1 --></script></body></html>
 
+<!-- Kameet v68: final fixed game-over button wiring.
 <!-- Kameet v53: rest lane rendered as 25 embedded family-specific image designs; everything else based on approved v46. -->
