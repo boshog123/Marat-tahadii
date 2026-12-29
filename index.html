@@ -712,7 +712,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
     <div class="lbTrophy">🏆</div>
     <div class="lbLaurel lbLaurelLeft">❧</div><div class="lbLaurel lbLaurelRight">❧</div>
     <div class="lbRibbon"><span>لوحة الشرف</span></div>
-    <div class="leaderboardSub">أفضل 10 لاعبين</div>
+    <div class="leaderboardSub">أفضل 10 لاعبين • النتائج مشتركة للجميع</div>
     <div class="lbTable">
       <div class="lbHead"><span>#</span><span>الاسم</span><span>النقاط</span><span>وقت الإنجاز</span></div>
       <div id="leaderboardList"></div>
@@ -728,6 +728,9 @@ const currentEl=document.getElementById('currentScore'); const highEl=document.g
 const overlay=document.getElementById('gameOverlay'), overlayIcon=document.getElementById('overlayIcon'), overlayScore=document.getElementById('overlayScore'), overlayHome=document.getElementById('overlayHome');
 const overlayTitle=document.getElementById('overlayTitle'), overlayText=document.getElementById('overlayText'), overlayAction=document.getElementById('overlayAction');
 const leaderboardModal=document.getElementById('leaderboardModal'), leaderboardList=document.getElementById('leaderboardList');
+// v71: قاعدة نتائج مركزية على الإنترنت عبر Supabase.
+const SUPABASE_URL='https://vwwtakumnxyuzliyubom.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_jCKdcBufsePVOYSCfD_ONw_Zw4_Ajua';
 let runStartTime=0;
 let gender=localStorage.getItem('kameetGender')||'male';
 nameEl.value=localStorage.getItem('kameetName')||'';
@@ -864,29 +867,93 @@ function formatRunTime(ms){
   const mins=Math.floor(total/60); const secs=(total%60).toFixed(2).padStart(5,'0');
   return mins+':'+secs;
 }
-function getLeaderboard(){
+async function supabaseRequest(path, options={}){
+  const headers={
+    'apikey':SUPABASE_PUBLISHABLE_KEY,
+    'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,
+    'Content-Type':'application/json',
+    ...(options.headers||{})
+  };
+  const res=await fetch(SUPABASE_URL+path,{...options,headers});
+  if(!res.ok){
+    let detail='HTTP '+res.status;
+    try{ const j=await res.json(); detail=j.message||j.error||j.hint||detail; }catch(e){}
+    throw new Error(detail);
+  }
+  const text=await res.text();
+  return text?JSON.parse(text):null;
+}
+
+function getLocalLeaderboard(){
   try{ const a=JSON.parse(localStorage.getItem('kameetLeaderboard')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
 }
-function saveLeaderboardRecord(){
-  const name=(nameEl.value||localStorage.getItem('kameetName')||'بدون اسم').trim()||'بدون اسم';
-  const record={name,score:Number(movingPassed)||0,timeMs:Math.max(0,performance.now()-runStartTime),date:Date.now()};
-  let list=getLeaderboard(); list.push(record);
+function saveLocalLeaderboardRecord(record){
+  let list=getLocalLeaderboard();
+  list.push(record);
   list.sort((a,b)=>(b.score-a.score)||(a.timeMs-b.timeMs));
-  list=list.slice(0,10);
-  localStorage.setItem('kameetLeaderboard',JSON.stringify(list));
-  return record;
+  localStorage.setItem('kameetLeaderboard',JSON.stringify(list.slice(0,10)));
 }
-function renderLeaderboard(){
-  const list=getLeaderboard().sort((a,b)=>(b.score-a.score)||(a.timeMs-b.timeMs)).slice(0,10);
+
+async function saveLeaderboardRecord(){
+  const name=(nameEl.value||localStorage.getItem('kameetName')||'').trim();
+  const timeMs=Math.max(0,performance.now()-runStartTime);
+  const record={name,score:Number(movingPassed)||0,timeMs,date:Date.now()};
+  try{
+    await supabaseRequest('/rest/v1/game_results',{
+      method:'POST',
+      headers:{'Prefer':'return=minimal'},
+      body:JSON.stringify({
+        player_name:name,
+        points:record.score,
+        completion_time:Number((timeMs/1000).toFixed(2))
+      })
+    });
+    localStorage.setItem('kameetLastOnlineSave','1');
+    return {record,online:true};
+  }catch(e){
+    // احتياط عند انقطاع الإنترنت: لا نضيع النتيجة محليًا.
+    saveLocalLeaderboardRecord(record);
+    localStorage.setItem('kameetLastOnlineSave','0');
+    console.warn('Kumait online result save failed:',e);
+    return {record,online:false,error:e};
+  }
+}
+
+async function getOnlineLeaderboard(){
+  return await supabaseRequest('/rest/v1/leaderboard?select=player_name,points,completion_time,created_at');
+}
+function formatOnlineTime(seconds){
+  const total=Math.max(0,Number(seconds)||0);
+  const mins=Math.floor(total/60);
+  const secs=(total%60).toFixed(2).padStart(5,'0');
+  return mins+':'+secs;
+}
+function renderLeaderboardRows(list){
   leaderboardList.innerHTML='';
   if(!list.length){ leaderboardList.innerHTML='<div style="text-align:center;padding:24px;font-weight:900">لا توجد نتائج حتى الآن</div>'; return; }
-  list.forEach((r,i)=>{
+  list.slice(0,10).forEach((r,i)=>{
     const row=document.createElement('div'); row.className='lbRow';
     const rank=i+1; const medal=rank<=3?'<span class="rankMedal rank-'+rank+'">'+rank+'</span>':'<span class="rankPlain">'+rank+'</span>';
-    row.innerHTML=medal+'<span class="lbName"></span><span class="lbScore">'+(Number(r.score)||0).toLocaleString('en-US')+'</span><span class="lbTime">'+formatRunTime(Number(r.timeMs)||0)+'</span>';
-    row.querySelector('.lbName').textContent=r.name||'بدون اسم';
+    row.innerHTML=medal+'<span class="lbName"></span><span class="lbScore">'+(Number(r.points??r.score)||0).toLocaleString('en-US')+'</span><span class="lbTime">'+(r.completion_time!=null?formatOnlineTime(r.completion_time):formatRunTime(Number(r.timeMs)||0))+'</span>';
+    row.querySelector('.lbName').textContent=r.player_name||r.name||'بدون اسم';
     leaderboardList.appendChild(row);
   });
+}
+async function renderLeaderboard(){
+  leaderboardList.innerHTML='<div style="text-align:center;padding:24px;font-weight:900">جاري تحميل النتائج...</div>';
+  try{
+    const online=await getOnlineLeaderboard();
+    renderLeaderboardRows(Array.isArray(online)?online:[]);
+  }catch(e){
+    const local=getLocalLeaderboard().sort((a,b)=>(b.score-a.score)||(a.timeMs-b.timeMs)).slice(0,10);
+    renderLeaderboardRows(local);
+    if(local.length){
+      const note=document.createElement('div');
+      note.textContent='تعذر الاتصال بالإنترنت — هذه نتائج محفوظة على هذا الجهاز فقط.';
+      note.style.cssText='text-align:center;padding:10px;font-size:13px;font-weight:800;opacity:.7';
+      leaderboardList.appendChild(note);
+    }
+  }
 }
 function openLeaderboard(){ renderLeaderboard(); leaderboardModal.classList.add('show'); leaderboardModal.setAttribute('aria-hidden','false'); }
 function closeLeaderboard(){ leaderboardModal.classList.remove('show'); leaderboardModal.setAttribute('aria-hidden','true'); }
@@ -997,13 +1064,16 @@ overlayAction.addEventListener('click',function(e){
   e.preventDefault(); e.stopPropagation();
   goToHomeFromGameOver();
 }, true);
-function die(){
+async function die(){
   if(!running||busy)return; running=false;busy=true;cancelAnimationFrame(animId);playDeathSound();
-  saveLeaderboardRecord();
+  const saved=await saveLeaderboardRecord();
   overlayScore.textContent=(Number(movingPassed)||0).toLocaleString('en-US');
   overlayTitle.textContent='انتهت اللعبة';
   overlayAction.innerHTML='↻ <span>إعادة اللعب</span>';
   overlay.classList.add('show');
+  if(!saved.online){
+    msg('تعذر حفظ النتيجة على الإنترنت، تم حفظها مؤقتًا على الجهاز');
+  }
 }
 function animatePlayerMove(m){
   player.classList.remove('running-up','running-left','running-right'); void player.offsetWidth;
@@ -1056,7 +1126,13 @@ document.getElementById('board').onclick=()=>openLeaderboard();
 document.getElementById('leaderboardClose').onclick=()=>closeLeaderboard();
 leaderboardModal.addEventListener('click',e=>{if(e.target===leaderboardModal)closeLeaderboard()});
 document.getElementById('start').onclick=()=>{
-  localStorage.setItem('kameetName',nameEl.value.trim());
+  const playerName=nameEl.value.trim();
+  if(!playerName){
+    nameEl.focus();
+    msg('اكتب اسم المتسابق أولًا');
+    return;
+  }
+  localStorage.setItem('kameetName',playerName);
   localStorage.setItem('kameetGender',gender);
   player.classList.toggle('female',gender==='female');
   home.style.display='none';
@@ -1100,6 +1176,7 @@ window.addEventListener('resize',render);
   },{passive:true});
 })();
 </script>
+<!-- KUMAIT V71 ONLINE LEADERBOARD: Supabase central results -->
 </body></html>
 
 <!-- Kameet v68: final fixed game-over button wiring.
