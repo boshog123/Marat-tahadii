@@ -896,8 +896,25 @@ async function saveLeaderboardRecord(){
     return {record,online:false};
   }
 }
+function normalizeLeaderboardName(value){
+  return String(value??'').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim().toLocaleLowerCase();
+}
+function bestLeaderboardPerName(list){
+  const best=new Map();
+  for(const raw of (Array.isArray(list)?list:[])){
+    const name=String(raw?.name ?? raw?.player_name ?? '').replace(/[\u200B-\u200D\uFEFF]/g,'').replace(/\s+/g,' ').trim();
+    if(!name) continue;
+    const score=Number(raw?.score)||0;
+    const timeMs=Number(raw?.timeMs ?? raw?.completion_time ?? raw?.completionTimeMs ?? 0)||0;
+    const item={...raw,name,score,timeMs};
+    const key=normalizeLeaderboardName(name);
+    const prev=best.get(key);
+    if(!prev || score>prev.score || (score===prev.score && timeMs<prev.timeMs)) best.set(key,item);
+  }
+  return Array.from(best.values()).sort((a,b)=>(b.score-a.score)||(a.timeMs-b.timeMs)||a.name.localeCompare(b.name,'ar')).slice(0,10);
+}
 function leaderboardSource(){
-  return onlineLeaderboard.length?onlineLeaderboard:getLeaderboard().sort((a,b)=>(b.score-a.score)||(a.timeMs-b.timeMs)).slice(0,10);
+  return bestLeaderboardPerName(onlineLeaderboard.length?onlineLeaderboard:getLeaderboard());
 }
 function renderLeaderboard(){
   const list=leaderboardSource().slice(0,10);
