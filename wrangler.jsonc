@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "kumait",
-  "main": "worker_v75.js",
+  "main": "worker.js",
   "compatibility_date": "2026-12-29",
   "assets": {
     "directory": "."
