@@ -867,25 +867,24 @@ function formatRunTime(ms){
 }
 const KAMEET_API_BASE = '';
 let onlineLeaderboard = [];
-function getLeaderboard(){
-  try{ const a=JSON.parse(localStorage.getItem('kameetLeaderboard')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
-}
-function saveLocalLeaderboardRecord(record){
-  try{
-    let list=getLeaderboard(); list.push(record);
-    list.sort((a,b)=>(b.score-a.score)||(a.timeMs-b.timeMs));
-    localStorage.setItem('kameetLeaderboard',JSON.stringify(list.slice(0,10)));
-  }catch(e){}
-}
+// v72: إزالة أي لوحة شرف قديمة مخزنة محلياً حتى لا تختلط مع نتائج D1.
+try{ localStorage.removeItem('kameetLeaderboard'); }catch(e){}
+// v72: لوحة الشرف تعتمد على قاعدة البيانات المشتركة فقط.
+// لا نستخدم kameetLeaderboard من localStorage للعرض أو كبديل عند فشل الاتصال.
+function getLeaderboard(){ return []; }
+function saveLocalLeaderboardRecord(record){ /* intentionally disabled in v72 */ }
 async function saveLeaderboardRecord(){
   const name=(nameEl.value||localStorage.getItem('kameetName')||'بدون اسم').trim()||'بدون اسم';
   const record={name,score:Number(movingPassed)||0,timeMs:Math.max(0,performance.now()-runStartTime),date:Date.now()};
   localStorage.setItem('kameetName',name);
-  saveLocalLeaderboardRecord(record);
   try{
     const res=await fetch(KAMEET_API_BASE+'/api/results',{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-        name:record.name,score:record.score,completionTimeMs:Math.round(record.timeMs)
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        name:record.name,
+        score:record.score,
+        completionTimeMs:Math.round(record.timeMs)
       })
     });
     if(!res.ok) throw new Error('HTTP '+res.status);
@@ -914,7 +913,8 @@ function bestLeaderboardPerName(list){
   return Array.from(best.values()).sort((a,b)=>(b.score-a.score)||(a.timeMs-b.timeMs)||a.name.localeCompare(b.name,'ar')).slice(0,10);
 }
 function leaderboardSource(){
-  return bestLeaderboardPerName(onlineLeaderboard.length?onlineLeaderboard:getLeaderboard());
+  // v72: المصدر الوحيد للوحة الشرف هو الرد القادم من /api/results.
+  return bestLeaderboardPerName(onlineLeaderboard);
 }
 function renderLeaderboard(){
   const list=leaderboardSource().slice(0,10);
@@ -939,7 +939,10 @@ async function loadOnlineLeaderboard(){
     if(leaderboardStatus) leaderboardStatus.textContent='النتائج المشتركة على الإنترنت';
     return true;
   }catch(e){
-    if(leaderboardStatus) leaderboardStatus.textContent='تعذر الاتصال بالإنترنت — تظهر النتائج المحفوظة على هذا الجهاز';
+    // v72: لا نعرض نتائج محلية قديمة عند تعذر الاتصال.
+    onlineLeaderboard=[];
+    renderLeaderboard();
+    if(leaderboardStatus) leaderboardStatus.textContent='تعذر الاتصال بقاعدة النتائج على الإنترنت';
     return false;
   }
 }
