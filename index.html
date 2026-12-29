@@ -1126,12 +1126,8 @@ function move(m){
 }
 document.querySelectorAll('.ctrl').forEach(b=>b.onclick=()=>move(b.dataset.m));
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-function handlePlayerTap(ev){
-  if(!running||busy)return; if(ev.target.closest&&ev.target.closest('#controls'))return;
-  const pt=ev.touches&&ev.touches.length?ev.touches[0]:ev; const r=player.getBoundingClientRect(); const cx=r.left+r.width/2,cy=r.top+r.height/2;
-  if(Math.abs(pt.clientY-cy)<=48&&Math.abs(pt.clientX-cx)<=r.width/2+48){if(pt.clientX>cx+12)move('right');else if(pt.clientX<cx-12)move('left');else move('up')}
-}
-game.addEventListener('pointerdown',handlePlayerTap,{passive:true});
+// تم إلغاء الضغط المباشر على الشخصية للتحرك.
+// الحركة للأعلى الآن تتم فقط عن طريق سحب/لمس الشاشة للأعلى أو زر ↑.
 document.getElementById('board').onclick=()=>openLeaderboard();
 const shareModal=document.getElementById('shareModal');
 const shareUrl='https://kumait.aboshoug123.workers.dev/';
