@@ -872,9 +872,10 @@ function formatRunTime(ms){
   return mins+':'+secs;
 }
 async function supabaseRequest(path, options={}){
+  // Supabase publishable keys (sb_publishable_...) must be sent via the apikey header.
+  // Do not send the publishable key as Authorization: Bearer because it is not a JWT.
   const headers={
     'apikey':SUPABASE_PUBLISHABLE_KEY,
-    'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,
     'Content-Type':'application/json',
     ...(options.headers||{})
   };
