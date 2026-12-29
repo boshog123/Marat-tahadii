@@ -1109,7 +1109,7 @@ game.addEventListener('pointerdown',handlePlayerTap,{passive:true});
 document.getElementById('board').onclick=()=>openLeaderboard();
 document.getElementById('leaderboardClose').onclick=()=>closeLeaderboard();
 leaderboardModal.addEventListener('click',e=>{if(e.target===leaderboardModal)closeLeaderboard()});
-document.getElementById('start').onclick=()=>{
+document.getElementById('start').onclick=async()=>{
   const playerName=nameEl.value.trim();
   if(!playerName){
     msg('اكتب اسم المتسابق أولاً');
@@ -1119,6 +1119,10 @@ document.getElementById('start').onclick=()=>{
   localStorage.setItem('kameetName',playerName);
   localStorage.setItem('kameetGender',gender);
   player.classList.toggle('female',gender==='female');
+
+  // تحديث «الأعلى» من قاعدة D1 قبل بدء كل جولة.
+  await loadHighestScore();
+
   home.style.display='none';
   game.classList.add('active');
   buildWorld();
