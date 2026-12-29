@@ -733,7 +733,7 @@ const currentEl=document.getElementById('currentScore'); const highEl=document.g
 const overlay=document.getElementById('gameOverlay'), overlayIcon=document.getElementById('overlayIcon'), overlayScore=document.getElementById('overlayScore'), overlayHome=document.getElementById('overlayHome');
 const overlayTitle=document.getElementById('overlayTitle'), overlayText=document.getElementById('overlayText'), overlayAction=document.getElementById('overlayAction');
 const leaderboardModal=document.getElementById('leaderboardModal'), leaderboardList=document.getElementById('leaderboardList'), leaderboardConnectionStatus=document.getElementById('leaderboardConnectionStatus');
-// v75: إصلاح طلبات REST بإضافة Authorization + تشخيص بيئة الاستضافة، مع إبقاء النتائج المحلية كاحتياط عند انقطاع الإنترنت.
+// v76: إصلاح CORS في Safari/GitHub Pages — القراءة عبر apikey في الرابط، والكتابة عبر apikey فقط.
 const SUPABASE_URL='https://vwwtakumnxyuzliyubom.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_jCKdcBufsePVOYSCfD_ONw_Zw4_Ajua';
 let runStartTime=0;
@@ -873,16 +873,21 @@ function formatRunTime(ms){
   return mins+':'+secs;
 }
 async function supabaseRequest(path, options={}){
+  // v76: طلبات القراءة تستخدم apikey في عنوان URL لتجنب CORS preflight في Safari/GitHub Pages.
+  // طلبات الكتابة تستخدم apikey فقط (بدون Authorization) مع publishable key.
+  const method=(options.method||'GET').toUpperCase();
+  let url=SUPABASE_URL+path;
+  if(method==='GET' || method==='HEAD'){
+    url += (url.includes('?')?'&':'?') + 'apikey=' + encodeURIComponent(SUPABASE_PUBLISHABLE_KEY);
+  }
   const headers={
-    'apikey':SUPABASE_PUBLISHABLE_KEY,
-    'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,
-    'Content-Type':'application/json',
     'Accept':'application/json',
+    ...(method!=='GET' && method!=='HEAD' ? {'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'} : {}),
     ...(options.headers||{})
   };
   let res;
   try{
-    res=await fetch(SUPABASE_URL+path,{...options,headers,mode:'cors',cache:'no-store'});
+    res=await fetch(url,{...options,headers,mode:'cors',cache:'no-store'});
   }catch(e){
     const msg=(e&&e.message)?e.message:String(e);
     throw new Error('FETCH_ERROR: '+msg);
