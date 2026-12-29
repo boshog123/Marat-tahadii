@@ -44,7 +44,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 .shareGameBtn{position:absolute;left:25%;top:93.1%;width:50%;height:5.2%;z-index:30;border:2px solid #e7b84a;border-radius:999px;background:linear-gradient(180deg,#6a3b1e,#432512);color:#ffe7b1;font-family:inherit;font-size:clamp(15px,4.2vw,22px);font-weight:800;box-shadow:0 4px 10px #0006,inset 0 1px 0 #fff3;cursor:pointer;text-shadow:0 1px 2px #0008}.shareGameBtn:active{transform:scale(.98)}
 #tip{position:absolute;z-index:20;left:50%;bottom:2%;transform:translateX(-50%);padding:8px 14px;border-radius:999px;background:#3c2418dd;color:#ffe7b1;font-size:13px;display:none}
 #tip.show{display:block}
-#playerSpeech{position:absolute;z-index:80;left:0;top:0;max-width:min(78vw,340px);padding:10px 16px;border:3px solid #6b3b20;border-radius:18px;background:#fff8e8;color:#3b2114;font-size:clamp(14px,3.4vw,20px);font-weight:1000;line-height:1.25;text-align:center;direction:rtl;white-space:normal;box-shadow:0 5px 0 #3b2114,0 8px 18px #0005;display:none;pointer-events:none;transform:translate(-50%,-100%);transform-origin:center bottom}
+#playerSpeech{position:absolute;z-index:18;left:0;top:0;max-width:min(78vw,340px);padding:10px 16px;border:3px solid #6b3b20;border-radius:18px;background:#fff8e8;color:#3b2114;font-size:clamp(14px,3.4vw,20px);font-weight:1000;line-height:1.25;text-align:center;direction:rtl;white-space:normal;box-shadow:0 5px 0 #3b2114,0 8px 18px #0005;display:none;pointer-events:none;transform:translate(-50%,-100%);transform-origin:center bottom}
 #playerSpeech.show{display:block;animation:speechPop .18s ease-out}
 #playerSpeech:after{content:"";position:absolute;left:50%;bottom:-13px;width:20px;height:20px;background:#fff8e8;border-right:3px solid #6b3b20;border-bottom:3px solid #6b3b20;transform:translateX(-50%) rotate(45deg);}
 @keyframes speechPop{from{opacity:0;transform:translate(-50%,-90%) scale(.88)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
@@ -713,13 +713,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
 <button id="board" class="overlay" aria-label="لوحة الشرف"></button>
 <button id="shareGame" class="shareGameBtn" aria-label="مشاركة اللعبة">مشاركة اللعبة</button>
 <div id="tip"></div>
-<div id="playerSpeech" aria-live="polite"></div>
 </section>
 <div id="shareModal" class="shareModal" aria-hidden="true"><div class="shareCard" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div id="shareTitle" class="shareTitle">مشاركة اللعبة</div><button id="shareWhatsapp" class="shareOption">واتساب</button><button id="shareSystem" class="shareOption">مشاركة أخرى</button><button id="shareCopy" class="shareOption">نسخ رابط اللعبة</button><button id="shareClose" class="shareClose">إغلاق</button></div></div>
 <section id="game" class="starting">
 <div id="startScene" aria-hidden="true"></div>
 <div id="world"></div>
 <div id="player"><img id="playerImg" alt="الشخصية"></div>
+<div id="playerSpeech" aria-live="polite"></div>
 <div id="hud"><div class="h highHud"><span id="currentScore">0</span><small>الأعلى <b id="high">0</b></small></div></div>
 <button id="back" aria-label="العودة">‹ الرئيسية</button>
 <div id="controls"><button class="ctrl" data-m="right">→</button><button class="ctrl" data-m="up">↑</button><button class="ctrl" data-m="left">←</button></div>
@@ -784,7 +784,7 @@ function positionPlayerSpeech(){
   playerSpeech.style.top=Math.max(playerSpeech.offsetHeight+10,py)+'px';
 }
 function showPlayerSpeech(text,duration=2200){
-  if(!playerSpeech) return;
+  if(!playerSpeech || !running || busy) return;
   playerSpeech.textContent=text;
   playerSpeech.classList.add('show');
   positionPlayerSpeech();
@@ -797,15 +797,18 @@ function hidePlayerSpeech(){
   playerSpeech.classList.remove('show');
 }
 let idleWarnTimer=0;
-const IDLE_WARNING_MS=3600;
+const IDLE_WARNING_MS=5000;
+const IDLE_WARNING_DURATION_MS=2000;
 function resetIdleWarning(){
   clearTimeout(idleWarnTimer);
   if(!running||busy) return;
   idleWarnTimer=setTimeout(()=>{
-    if(running&&!busy){
-      showPlayerSpeech('نمت.. تحرك لا يسبقونا',2600);
-      resetIdleWarning();
-    }
+    if(!running||busy) return;
+    showPlayerSpeech('نمت.. تحرك لا يسبقونا',IDLE_WARNING_DURATION_MS);
+    // بعد ظهور الرسالة واختفائها، ننتظر 5 ثوانٍ جديدة قبل تكرارها إذا لم يتحرك اللاعب.
+    idleWarnTimer=setTimeout(()=>{
+      if(running&&!busy) resetIdleWarning();
+    },IDLE_WARNING_MS + IDLE_WARNING_DURATION_MS);
   },IDLE_WARNING_MS);
 }
 let nearDeathCooldownUntil=0;
@@ -821,7 +824,7 @@ function checkNearDeath(){
     const w=o.getBoundingClientRect().width||60;
     const distance=Math.abs(px-(ox+w/2));
     const deathDistance=(w+pw)*.36;
-    if(distance>deathDistance && distance<deathDistance+34){
+    if(distance>deathDistance && distance<deathDistance+70){
       nearDeathCooldownUntil=now+1800;
       showPlayerSpeech('بغو يطيرونك',2200);
       return true;
@@ -1193,7 +1196,7 @@ overlayAction.addEventListener('click',function(e){
   e.preventDefault(); e.stopPropagation();
   goToHomeFromGameOver();
 }, true);
-function die(){
+function dieOriginal(){
   if(!running||busy)return;
   hidePlayerSpeech();
   clearTimeout(idleWarnTimer);
@@ -1286,6 +1289,11 @@ document.getElementById('back').onclick=()=>{running=false;busy=true;clearTimeou
 function audio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}
 function tone(freq,dur,type='sine',vol=.045){try{audio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch(e){}}
 function playMoveSound(){try{audio();const now=audioCtx.currentTime;[0,.11].forEach(delay=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=82;g.gain.setValueAtTime(.001,now+delay);g.gain.exponentialRampToValueAtTime(.05,now+delay+.01);g.gain.exponentialRampToValueAtTime(.001,now+delay+.09);o.connect(g);g.connect(audioCtx.destination);o.start(now+delay);o.stop(now+delay+.1)})}catch(e){}}
+function die(){
+  hidePlayerSpeech();
+  clearTimeout(idleWarnTimer);
+  return dieOriginal.apply(this, arguments);
+}
 function playDeathSound(){tone(170,.18,'sawtooth',.07);setTimeout(()=>tone(95,.28,'sawtooth',.05),90)}
 window.addEventListener('resize',render);
 <!-- Kameet approved obstacle image lanes v1 --></script>
