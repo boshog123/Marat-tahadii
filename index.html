@@ -44,7 +44,7 @@ async function test(){
    box.textContent='✅ الاتصال ناجح\n\nاستجابة Supabase:\n'+text;
  }catch(e){
    box.className='status bad';
-   box.textContent='❌ الاتصال فشل\n\n'+(e?.message||e)+'\n\nإذا ظهر Load failed فهذا يعني أن المتصفح/الاستضافة منع الوصول إلى Supabase.';
+   box.textContent='❌ الاتصال فشل\n\n'+(e?.message||e)+'\n\nإذا ظهر Load failed حتى هنا، فالمشكلة في الوصول من المتصفح إلى Supabase وليست في اللعبة.';
  }
 }
 test();
