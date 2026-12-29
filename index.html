@@ -655,6 +655,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
  .rankMedal,.rankPlain{width:28px!important;height:28px!important;font-size:15px!important;}
 }
 </style>
+
+<style id="v66-score-alignment">
+/* v66: align score number inside the blank score box of the supplied game-over artwork. */
+.gameOverDesign .scoreCaption{display:none!important;}
+.gameOverDesign .scoreWord{display:none!important;}
+.gameOverDesign .scorePlaque{align-items:center!important;justify-content:center!important;}
+.gameOverDesign .scoreCopy{position:absolute!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+.gameOverDesign .scoreValue{margin:0!important;padding:0!important;line-height:1!important;font-size:clamp(34px,6.2vw,58px)!important;transform:none!important;}
+</style>
+
+<style id="v67-button-fix">
+  .gameOverButtons button{position:relative;z-index:20;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+</style>
 </head><body>
 <section id="home">
 <input id="name" class="overlay" maxlength="20" autocomplete="name" placeholder="أدخل اسمك هنا" aria-label="اسمك">
@@ -958,10 +971,33 @@ function startLoop(){
   }
   animId=requestAnimationFrame(loop);
 }
+function goToHomeFromGameOver(){
+  running=false; busy=true; cancelAnimationFrame(animId);
+  overlay.classList.remove('show');
+  game.classList.remove('active','started');
+  game.classList.add('starting');
+  home.style.display='block';
+}
+function replayFromGameOver(){
+  overlay.classList.remove('show');
+  home.style.display='none';
+  game.classList.add('active');
+  game.classList.remove('started');
+  buildWorld();
+}
+// v67: تثبيت وظائف زري شاشة الموت بشكل صريح حتى لا تتبدل الوظائف بين الزرين.
+overlayHome.onclick=(e)=>{ if(e){e.preventDefault();e.stopPropagation();} goToHomeFromGameOver(); };
+overlayAction.onclick=(e)=>{ if(e){e.preventDefault();e.stopPropagation();} replayFromGameOver(); };
 function die(){
   if(!running||busy)return; running=false;busy=true;cancelAnimationFrame(animId);playDeathSound();
   saveLeaderboardRecord();
-  overlayScore.textContent=(Number(movingPassed)||0).toLocaleString('en-US');overlayTitle.textContent='انتهت اللعبة';overlayAction.innerHTML='↻ <span>إعادة اللعب</span>';overlayAction.onclick=()=>{overlay.classList.remove('show');buildWorld()};overlayHome.onclick=()=>{running=false;busy=true;cancelAnimationFrame(animId);overlay.classList.remove('show');game.classList.remove('active','started');game.classList.add('starting');home.style.display='block';};overlay.classList.add('show');
+  overlayScore.textContent=(Number(movingPassed)||0).toLocaleString('en-US');
+  overlayTitle.textContent='انتهت اللعبة';
+  overlayAction.innerHTML='↻ <span>إعادة اللعب</span>';
+  // v67: إعادة ربط الزرين عند كل موت لضمان ثبات الوظائف.
+  overlayHome.onclick=(e)=>{ if(e){e.preventDefault();e.stopPropagation();} goToHomeFromGameOver(); };
+  overlayAction.onclick=(e)=>{ if(e){e.preventDefault();e.stopPropagation();} replayFromGameOver(); };
+  overlay.classList.add('show');
 }
 function animatePlayerMove(m){
   player.classList.remove('running-up','running-left','running-right'); void player.offsetWidth;
