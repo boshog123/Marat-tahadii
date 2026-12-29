@@ -987,15 +987,15 @@ function replayFromGameOver(){
   game.classList.remove('started');
   buildWorld();
 }
-// v68: ربط زري شاشة الموت مرة واحدة وبمعرّفات ثابتة.
-// الرئيسية = الشاشة الرئيسية، إعادة اللعب = بدء محاولة جديدة.
+// v69: عكس وظائف زري شاشة الموت حسب طلب المستخدم.
+// الرئيسية = إعادة اللعب، إعادة اللعب = الشاشة الرئيسية.
 overlayHome.addEventListener('click',function(e){
   e.preventDefault(); e.stopPropagation();
-  goToHomeFromGameOver();
+  replayFromGameOver();
 }, true);
 overlayAction.addEventListener('click',function(e){
   e.preventDefault(); e.stopPropagation();
-  replayFromGameOver();
+  goToHomeFromGameOver();
 }, true);
 function die(){
   if(!running||busy)return; running=false;busy=true;cancelAnimationFrame(animId);playDeathSound();
