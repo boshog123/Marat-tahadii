@@ -733,7 +733,7 @@ const currentEl=document.getElementById('currentScore'); const highEl=document.g
 const overlay=document.getElementById('gameOverlay'), overlayIcon=document.getElementById('overlayIcon'), overlayScore=document.getElementById('overlayScore'), overlayHome=document.getElementById('overlayHome');
 const overlayTitle=document.getElementById('overlayTitle'), overlayText=document.getElementById('overlayText'), overlayAction=document.getElementById('overlayAction');
 const leaderboardModal=document.getElementById('leaderboardModal'), leaderboardList=document.getElementById('leaderboardList'), leaderboardConnectionStatus=document.getElementById('leaderboardConnectionStatus');
-// v74: تشخيص مفصل لاتصال لوحة الشرف بقاعدة Supabase، مع إبقاء النتائج المحلية كاحتياط عند انقطاع الإنترنت.
+// v75: إصلاح طلبات REST بإضافة Authorization + تشخيص بيئة الاستضافة، مع إبقاء النتائج المحلية كاحتياط عند انقطاع الإنترنت.
 const SUPABASE_URL='https://vwwtakumnxyuzliyubom.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_jCKdcBufsePVOYSCfD_ONw_Zw4_Ajua';
 let runStartTime=0;
@@ -875,7 +875,9 @@ function formatRunTime(ms){
 async function supabaseRequest(path, options={}){
   const headers={
     'apikey':SUPABASE_PUBLISHABLE_KEY,
+    'Authorization':'Bearer '+SUPABASE_PUBLISHABLE_KEY,
     'Content-Type':'application/json',
+    'Accept':'application/json',
     ...(options.headers||{})
   };
   let res;
@@ -904,6 +906,8 @@ async function supabaseRequest(path, options={}){
 
 async function supabaseDiagnostic(){
   const checks=[];
+  checks.push('origin: '+(location.origin||location.protocol+'//'+location.host));
+  checks.push('protocol: '+location.protocol);
   async function check(label,path){
     const t=performance.now();
     try{
@@ -994,7 +998,13 @@ async function renderLeaderboard(){
     renderLeaderboardRows(local);
     leaderboardConnectionStatus.className='leaderboardConnectionStatus offline';
     leaderboardConnectionStatus.textContent='🔴 غير متصل — النتائج محلية على هذا الجهاز';
-    if(diag){diag.style.display='block';diag.textContent='تفاصيل الخطأ: '+(e&&e.message?e.message:String(e));}
+    if(diag){
+      const em=(e&&e.message?e.message:String(e));
+      let hint='';
+      if(/^FETCH_ERROR:/.test(em) || /Load failed/i.test(em)) hint=' — هذا غالبًا حظر من المتصفح/موقع استضافة الملف قبل وصول الطلب إلى Supabase.';
+      diag.style.display='block';
+      diag.textContent='تفاصيل الخطأ: '+em+hint;
+    }
     console.error('Kumait Supabase diagnostic failed',e);
   }
 }
