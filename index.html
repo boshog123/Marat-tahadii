@@ -746,8 +746,8 @@ const PAIR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIIAAACiCAYAAACNrxXLAA
 let movingPassed=0, laneIndex=-1, x=.5, camera=0, lanes=[], running=false, busy=false, lastTime=0, audioCtx=null, animId=0;
 const laneHeight=84;
 const restHeight=84;
-let highScore=parseInt(localStorage.getItem('kameetHighScore')||'0',10)||0;
-highEl.textContent=highScore;
+let highScore=0;
+highEl.textContent='0';
 
 function laneY(index){
   const GAME_Y_OFFSET=40;
@@ -880,6 +880,7 @@ async function saveLeaderboardRecord(){
     if(!res.ok) throw new Error('HTTP '+res.status);
     const data=await res.json();
     if(data && Array.isArray(data.leaderboard)) onlineLeaderboard=data.leaderboard;
+    if(data && Number.isFinite(Number(data.highestScore))){ highScore=Math.max(0,Number(data.highestScore)); highEl.textContent=String(highScore); }
     return {record,online:true};
   }catch(e){
     return {record,online:false};
@@ -925,6 +926,7 @@ async function loadOnlineLeaderboard(){
     if(!res.ok) throw new Error('HTTP '+res.status);
     const data=await res.json();
     if(Array.isArray(data.leaderboard)){ onlineLeaderboard=data.leaderboard; renderLeaderboard(); }
+    if(data && Number.isFinite(Number(data.highestScore))){ highScore=Math.max(0,Number(data.highestScore)); highEl.textContent=String(highScore); }
     if(leaderboardStatus) leaderboardStatus.textContent='النتائج المشتركة على الإنترنت';
     return true;
   }catch(e){
@@ -940,6 +942,8 @@ async function openLeaderboard(){
   await loadOnlineLeaderboard();
 }
 function closeLeaderboard(){ leaderboardModal.classList.remove('show'); leaderboardModal.setAttribute('aria-hidden','true'); }
+async function loadHighestScore(){ try{ const res=await fetch(KAMEET_API_BASE+'/api/results',{cache:'no-store'}); if(!res.ok) return; const data=await res.json(); if(data && Number.isFinite(Number(data.highestScore))){ highScore=Math.max(0,Number(data.highestScore)); highEl.textContent=String(highScore); } }catch(e){} }
+loadHighestScore();
 
 function buildWorld(){
   home.style.display='none';
@@ -954,7 +958,7 @@ function buildWorld(){
 function ensureLanes(){
   while(lanes.filter(l=>l.id>laneIndex).length<12) appendNextLane();
 }
-function updateHigh(){ currentEl.textContent=String(movingPassed); if(movingPassed>highScore){highScore=movingPassed;localStorage.setItem('kameetHighScore',String(highScore));highEl.textContent=highScore;} }
+function updateHigh(){ currentEl.textContent=String(movingPassed); highEl.textContent=String(highScore); }
 function render(){
   lanes.forEach(l=>l.e.style.top=(laneY(l.id)+camera)+'px');
   if(laneIndex<0) player.style.top=(innerHeight-225+40)+'px';
