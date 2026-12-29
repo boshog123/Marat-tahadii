@@ -719,7 +719,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#4b2b18;fon
     <div id="leaderboardConnectionStatus" class="leaderboardConnectionStatus" aria-live="polite">جاري التحقق من الاتصال...</div>
     <div class="lbTable">
       <div class="lbHead"><span>#</span><span>الاسم</span><span>النقاط</span><span>وقت الإنجاز</span></div>
-      <div id="leaderboardList"></div>
+      <div id="leaderboardDiagnostic" style="display:none;margin:8px 0 12px;padding:10px 12px;border-radius:12px;background:#fff1ef;border:1px solid #d88;color:#7a1f1f;font-size:12px;font-weight:800;direction:rtl;text-align:center;word-break:break-word;line-height:1.5"></div>
+<div id="leaderboardList"></div>
     </div>
     <button id="leaderboardClose" class="leaderboardClose"><span>✕</span> إغلاق</button>
   </div>
@@ -732,7 +733,7 @@ const currentEl=document.getElementById('currentScore'); const highEl=document.g
 const overlay=document.getElementById('gameOverlay'), overlayIcon=document.getElementById('overlayIcon'), overlayScore=document.getElementById('overlayScore'), overlayHome=document.getElementById('overlayHome');
 const overlayTitle=document.getElementById('overlayTitle'), overlayText=document.getElementById('overlayText'), overlayAction=document.getElementById('overlayAction');
 const leaderboardModal=document.getElementById('leaderboardModal'), leaderboardList=document.getElementById('leaderboardList'), leaderboardConnectionStatus=document.getElementById('leaderboardConnectionStatus');
-// v72: فحص واضح لاتصال لوحة الشرف بقاعدة Supabase، مع إبقاء النتائج المحلية كاحتياط عند انقطاع الإنترنت.
+// v74: تشخيص مفصل لاتصال لوحة الشرف بقاعدة Supabase، مع إبقاء النتائج المحلية كاحتياط عند انقطاع الإنترنت.
 const SUPABASE_URL='https://vwwtakumnxyuzliyubom.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_jCKdcBufsePVOYSCfD_ONw_Zw4_Ajua';
 let runStartTime=0;
@@ -872,21 +873,51 @@ function formatRunTime(ms){
   return mins+':'+secs;
 }
 async function supabaseRequest(path, options={}){
-  // Supabase publishable keys (sb_publishable_...) must be sent via the apikey header.
-  // Do not send the publishable key as Authorization: Bearer because it is not a JWT.
   const headers={
     'apikey':SUPABASE_PUBLISHABLE_KEY,
     'Content-Type':'application/json',
     ...(options.headers||{})
   };
-  const res=await fetch(SUPABASE_URL+path,{...options,headers});
-  if(!res.ok){
-    let detail='HTTP '+res.status;
-    try{ const j=await res.json(); detail=j.message||j.error||j.hint||detail; }catch(e){}
-    throw new Error(detail);
+  let res;
+  try{
+    res=await fetch(SUPABASE_URL+path,{...options,headers,mode:'cors',cache:'no-store'});
+  }catch(e){
+    const msg=(e&&e.message)?e.message:String(e);
+    throw new Error('FETCH_ERROR: '+msg);
   }
   const text=await res.text();
-  return text?JSON.parse(text):null;
+  if(!res.ok){
+    let detail='HTTP '+res.status+' '+(res.statusText||'');
+    try{
+      const j=text?JSON.parse(text):null;
+      if(j) detail += ' | '+(j.message||j.error||j.hint||j.code||'');
+    }catch(e){
+      if(text) detail += ' | '+text.slice(0,300);
+    }
+    const err=new Error(detail.trim());
+    err.status=res.status;
+    err.responseText=text;
+    throw err;
+  }
+  try{return text?JSON.parse(text):null;}catch(e){return text;}
+}
+
+async function supabaseDiagnostic(){
+  const checks=[];
+  async function check(label,path){
+    const t=performance.now();
+    try{
+      const data=await supabaseRequest(path,{method:'GET'});
+      checks.push(label+': OK ('+Math.round(performance.now()-t)+'ms)'+(Array.isArray(data)?' — '+data.length+' rows':''));
+      return true;
+    }catch(e){
+      checks.push(label+': FAILED — '+(e.message||String(e)));
+      return false;
+    }
+  }
+  const a=await check('game_results','/rest/v1/game_results?select=id&limit=1');
+  const b=await check('leaderboard','/rest/v1/leaderboard?select=player_name,points,completion_time&limit=1');
+  return {ok:a&&b,checks};
 }
 
 function getLocalLeaderboard(){
@@ -945,22 +976,29 @@ function renderLeaderboardRows(list){
   });
 }
 async function renderLeaderboard(){
-  leaderboardList.innerHTML='<div style="text-align:center;padding:24px;font-weight:900">جاري تحميل النتائج...</div>';
+  leaderboardList.innerHTML='<div style="text-align:center;padding:24px;font-weight:900">جاري فحص الاتصال...</div>';
   leaderboardConnectionStatus.className='leaderboardConnectionStatus';
   leaderboardConnectionStatus.textContent='جاري التحقق من الاتصال...';
+  const diag=document.getElementById('leaderboardDiagnostic');
+  if(diag){diag.style.display='none';diag.textContent='';}
   try{
+    const d=await supabaseDiagnostic();
+    if(!d.ok) throw new Error(d.checks.join(' || '));
     const online=await getOnlineLeaderboard();
     renderLeaderboardRows(Array.isArray(online)?online:[]);
     leaderboardConnectionStatus.className='leaderboardConnectionStatus online';
     leaderboardConnectionStatus.textContent='🟢 متصل بقاعدة البيانات';
+    if(diag){diag.style.display='block';diag.style.background='#effcf3';diag.style.borderColor='#8ac79a';diag.style.color='#1d6b34';diag.textContent='فحص الاتصال: '+d.checks.join(' | ');}
   }catch(e){
     const local=getLocalLeaderboard().sort((a,b)=>(b.score-a.score)||(a.timeMs-b.timeMs)).slice(0,10);
     renderLeaderboardRows(local);
     leaderboardConnectionStatus.className='leaderboardConnectionStatus offline';
     leaderboardConnectionStatus.textContent='🔴 غير متصل — النتائج محلية على هذا الجهاز';
-    console.warn('Kumait leaderboard online load failed:',e);
+    if(diag){diag.style.display='block';diag.textContent='تفاصيل الخطأ: '+(e&&e.message?e.message:String(e));}
+    console.error('Kumait Supabase diagnostic failed',e);
   }
 }
+
 function openLeaderboard(){ renderLeaderboard(); leaderboardModal.classList.add('show'); leaderboardModal.setAttribute('aria-hidden','false'); }
 function closeLeaderboard(){ leaderboardModal.classList.remove('show'); leaderboardModal.setAttribute('aria-hidden','true'); }
 
