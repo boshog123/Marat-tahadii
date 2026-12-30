@@ -110,7 +110,19 @@ async function api(request, env) {
           error: "وقت الإنجاز غير صحيح."
         }, 400);
       }
+if (score < 170) {
+  const [leaderboard, highestScore] = await Promise.all([
+    getLeaderboard(env.DB),
+    getHighestScore(env.DB)
+  ]);
 
+  return json({
+    ok: true,
+    saved: false,
+    leaderboard,
+    highestScore
+  });
+}
       await env.DB.prepare(`
         INSERT INTO results
           (player_name, score, completion_time)
